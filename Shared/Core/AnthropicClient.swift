@@ -3,6 +3,7 @@ import Foundation
 public enum AnthropicError: LocalizedError, Equatable {
     case missingAPIKey
     case http(Int, String)
+    case incompleteResponse
     case emptyResponse
     case network(String)
     case decoding(String)
@@ -13,6 +14,8 @@ public enum AnthropicError: LocalizedError, Equatable {
             return "No API key set. Open Settings → Rewrite and paste your Anthropic key."
         case .http(let code, let message):
             return "Anthropic API error (\(code)): \(message)"
+        case .incompleteResponse:
+            return "Claude did not finish the rewrite. Try a shorter passage or another model."
         case .emptyResponse:
             return "Claude returned an empty response."
         case .network(let message):
@@ -104,12 +107,15 @@ public struct AnthropicClient {
               let content = object["content"] as? [[String: Any]] else {
             throw AnthropicError.decoding("unexpected response shape")
         }
+        guard object["stop_reason"] as? String == "end_turn" else {
+            throw AnthropicError.incompleteResponse
+        }
         let result = content
             .compactMap { block -> String? in
                 (block["type"] as? String) == "text" ? block["text"] as? String : nil
             }
             .joined()
-        guard !result.isEmpty else { throw AnthropicError.emptyResponse }
+        guard !result.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw AnthropicError.emptyResponse }
         return result
     }
 

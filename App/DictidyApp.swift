@@ -8,6 +8,7 @@ struct DictidyApp: App {
 struct HomeView: View {
     @State private var settings = SettingsStore()
     @State private var source = ""
+    @FocusState private var editing: Bool
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -31,16 +32,25 @@ struct HomeView: View {
                         Text("Try a rewrite").font(.title2.bold())
                         TextEditor(text: $source).frame(minHeight: 120).padding(8)
                             .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
+                            .focused($editing)
                             .accessibilityLabel("Text to rewrite").accessibilityIdentifier("sourceEditor")
                         Text("You can also select text here and use the system Translate menu.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                    RewritePanel(source: source)
+                    RewritePanel(source: source, settings: settings)
                 }.padding()
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Dictidy")
-            .toolbar { NavigationLink("Settings") { SettingsView(settings: settings) } }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink("Settings") { SettingsView(settings: settings) }
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { editing = false }
+                }
+            }
         }
     }
 }

@@ -5,7 +5,14 @@ import Observation
 final class SettingsStore {
     nonisolated static let group = "group.com.bshkatrin.dictidy.ios"
     private let defaults: UserDefaults
-    var provider: RewriteProvider { didSet { persist() } }
+    var provider: RewriteProvider {
+        didSet {
+            guard provider != oldValue else { return }
+            defaults.set(modelID, forKey: "model." + oldValue.rawValue)
+            modelID = defaults.string(forKey: "model." + provider.rawValue) ?? ""
+            persist()
+        }
+    }
     var modelID: String { didSet { persist() } }
     var basePrompt: String { didSet { persist() } }
     var instructions: [Instruction] { didSet { persist() } }
@@ -30,6 +37,7 @@ final class SettingsStore {
     private func persist() {
         defaults.set(provider.rawValue, forKey: "provider")
         defaults.set(modelID, forKey: "model")
+        defaults.set(modelID, forKey: "model." + provider.rawValue)
         defaults.set(basePrompt, forKey: "basePrompt")
         defaults.set(try? JSONEncoder().encode(instructions), forKey: "instructions")
         defaults.set(selectedID?.uuidString, forKey: "selectedID")

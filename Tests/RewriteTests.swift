@@ -1,6 +1,10 @@
 import Foundation
 import XCTest
+#if canImport(DictidyCore)
 @testable import DictidyCore
+#else
+@testable import Dictidy
+#endif
 
 final class RewriteTests: XCTestCase {
     func testPromptPreservesSourceAsMaterial() {
@@ -33,6 +37,26 @@ final class RewriteTests: XCTestCase {
             return (data, HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
         }
         let result = try await client.rewrite(text: rewriteInputMessage("rough text"), systemPrompt: "style", model: "test-model")
+        XCTAssertEqual(result, "Clean text.")
+    }
+
+    func testAnthropicRejectsTruncatedResponse() throws {
+        let partial = Data(#"{"stop_reason":"max_tokens","content":[{"type":"text","text":"A partial sentence"}]}"#.utf8)
+        XCTAssertThrowsError(try AnthropicClient.parseRewriteText(partial))
+        let complete = Data(#"{"stop_reason":"end_turn","content":[{"type":"text","text":"A complete sentence."}]}"#.utf8)
+        XCTAssertEqual(try AnthropicClient.parseRewriteText(complete), "A complete sentence.")
+    }
+
+    func testAnthropicRequest() async throws {
+        let client = AnthropicClient(apiKey: "synthetic-test-key") { request in
+            XCTAssertEqual(request.url?.absoluteString, "https://api.anthropic.com/v1/messages")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "x-api-key"), "synthetic-test-key")
+            let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(request.httpBody)) as? [String: Any])
+            XCTAssertEqual(body["model"] as? String, "test-model")
+            let data = Data(#"{"stop_reason":"end_turn","content":[{"type":"text","text":"Clean text."}]}"#.utf8)
+            return (data, HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+        let result = try await client.rewrite(text: "input", systemPrompt: "rules", model: "test-model")
         XCTAssertEqual(result, "Clean text.")
     }
 

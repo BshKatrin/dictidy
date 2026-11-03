@@ -6,7 +6,7 @@ struct RewritePanel: View {
     var allowsReplacement = false
     var replace: ((String) -> Void)?
     var cancel: (() -> Void)?
-    @State private var settings = SettingsStore()
+    @Bindable var settings: SettingsStore
     @State private var session = RewriteSession()
     @State private var setupError: String?
 
@@ -96,12 +96,13 @@ struct RewritePanel: View {
 /// The host context is observable: replacing is valid only for the current source.
 struct TranslationPanel: View {
     let context: any TranslationUIProviderContext
+    @State private var settings = SettingsStore()
     var body: some View {
         ScrollView {
             RewritePanel(source: context.inputText.map { String($0.characters) } ?? "",
                          allowsReplacement: context.allowsReplacement,
                          replace: { context.finish(translation: AttributedString($0)) },
-                         cancel: { context.finish(translation: nil) })
+                         cancel: { context.finish(translation: nil) }, settings: settings)
                 .padding()
         }
         .onAppear { context.expandSheet() }

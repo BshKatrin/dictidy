@@ -15,6 +15,7 @@
 		3F4E4B22A82D364A13B46DE9 /* RewriteConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB9BA114B312F6D702FFCA8E /* RewriteConfiguration.swift */; };
 		46AF4F3E63DC7AA03332E3B2 /* RewriteConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB9BA114B312F6D702FFCA8E /* RewriteConfiguration.swift */; };
 		4A2C0C4951C084A30A44B968 /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 413CCF7B8325B1E1834759CE /* CredentialStore.swift */; };
+		4DE27A584109B70FCBC7B4A0 /* RewriteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B58D594A0E8B34399A494CF /* RewriteTests.swift */; };
 		4FF9180B8CAAC2B2F909E9C5 /* RewriteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E44E23736E748D3E315F3B7 /* RewriteService.swift */; };
 		53B4664897B36D98872BACB5 /* RewritePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F16240E5CBD591EED86A664 /* RewritePanel.swift */; };
 		5F156AF55C3B5249D32ECC90 /* RewriteSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EB7F72D7C81FAB1CA21EED2 /* RewriteSession.swift */; };
@@ -23,6 +24,7 @@
 		6ABCC9FD7A15EDDB3DAE43EF /* RewriteSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EB7F72D7C81FAB1CA21EED2 /* RewriteSession.swift */; };
 		6E5DD34CA319B04D3D479158 /* TranslationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FFF51FDD4276BACD2302C27 /* TranslationProvider.swift */; };
 		700F6ED0E220383AC3432694 /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 413CCF7B8325B1E1834759CE /* CredentialStore.swift */; };
+		7227B7961766BF3A4EB0E6AB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 941B225FD638473B6EC59BA6 /* Assets.xcassets */; };
 		76689D101DF9E0EEB5B35652 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 727604BD0F65C2976E66B3A4 /* SettingsView.swift */; };
 		7FCFF5A88E74A981B85B2FB0 /* DictidyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D41991A5321800E3F12295C /* DictidyApp.swift */; };
 		8A67F89EDB813988B7DA7F4D /* Instruction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2D64CD6AE489E8A4A99FD4 /* Instruction.swift */; };
@@ -40,6 +42,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		E24F6A942392F59613FB25DA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1E79AB251D8E4E42F3AF971D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 55A6FD199A4C8B839C31B5A5;
+			remoteInfo = Dictidy;
+		};
 		E40D590853BDCA7B09D7E48F /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 1E79AB251D8E4E42F3AF971D /* Project object */;
@@ -70,6 +79,7 @@
 		38FDEAED68C12813EF22A218 /* AnthropicModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnthropicModel.swift; sourceTree = "<group>"; };
 		413CCF7B8325B1E1834759CE /* CredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialStore.swift; sourceTree = "<group>"; };
 		5E44E23736E748D3E315F3B7 /* RewriteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteService.swift; sourceTree = "<group>"; };
+		6B58D594A0E8B34399A494CF /* RewriteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteTests.swift; sourceTree = "<group>"; };
 		6C19CE7A2A3FA2220540AF73 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		6EA9F09CDF91F6B986B34558 /* Dictidy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Dictidy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		727604BD0F65C2976E66B3A4 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -77,8 +87,10 @@
 		89A24C2C730D9CC7495A56CA /* DictidyTranslation.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = DictidyTranslation.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		8F16240E5CBD591EED86A664 /* RewritePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewritePanel.swift; sourceTree = "<group>"; };
 		8FFF51FDD4276BACD2302C27 /* TranslationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationProvider.swift; sourceTree = "<group>"; };
+		941B225FD638473B6EC59BA6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9D41991A5321800E3F12295C /* DictidyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictidyApp.swift; sourceTree = "<group>"; };
 		AB2D64CD6AE489E8A4A99FD4 /* Instruction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Instruction.swift; sourceTree = "<group>"; };
+		AF42036E88D348486F30C110 /* DictidyTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DictidyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B2B5E5699B7141D04B8DCD5D /* RewriteModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteModel.swift; sourceTree = "<group>"; };
 		B8D4E1F71934EA6781286D0F /* Extension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Extension.entitlements; sourceTree = "<group>"; };
 		C19AF620650DBD19D49AB635 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -95,6 +107,7 @@
 				E58B5AA81BC1ACB79782980D /* App */,
 				DBC722B24BD3B1605C238F93 /* Extension */,
 				7B787C42781142CE2BCE1FC3 /* Shared */,
+				F4462EB708B0E26A7DDFA767 /* Tests */,
 				99C61B12E74E262413CFE557 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -115,6 +128,7 @@
 			isa = PBXGroup;
 			children = (
 				6EA9F09CDF91F6B986B34558 /* Dictidy.app */,
+				AF42036E88D348486F30C110 /* DictidyTests.xctest */,
 				89A24C2C730D9CC7495A56CA /* DictidyTranslation.appex */,
 			);
 			name = Products;
@@ -150,11 +164,20 @@
 			isa = PBXGroup;
 			children = (
 				6C19CE7A2A3FA2220540AF73 /* App.entitlements */,
+				941B225FD638473B6EC59BA6 /* Assets.xcassets */,
 				9D41991A5321800E3F12295C /* DictidyApp.swift */,
 				C19AF620650DBD19D49AB635 /* Info.plist */,
 				727604BD0F65C2976E66B3A4 /* SettingsView.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		F4462EB708B0E26A7DDFA767 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				6B58D594A0E8B34399A494CF /* RewriteTests.swift */,
+			);
+			path = Tests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -165,6 +188,7 @@
 			buildConfigurationList = E045946007CC2FFAF4D9865F /* Build configuration list for PBXNativeTarget "Dictidy" */;
 			buildPhases = (
 				923B20BF78EE98A7DAAF2DFC /* Sources */,
+				EC87A522D8A6B5D32A92E63B /* Resources */,
 				DB2BC9266447E7B0DBA99667 /* Embed ExtensionKit Extensions */,
 			);
 			buildRules = (
@@ -178,6 +202,24 @@
 			productName = Dictidy;
 			productReference = 6EA9F09CDF91F6B986B34558 /* Dictidy.app */;
 			productType = "com.apple.product-type.application";
+		};
+		7AC695DCED72A268843579D3 /* DictidyTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0BE2427DBEBD3AB48B4109C3 /* Build configuration list for PBXNativeTarget "DictidyTests" */;
+			buildPhases = (
+				C3062B0D8D84CD725B4F1433 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CB5F5D1BDD10E4F96A9DA83B /* PBXTargetDependency */,
+			);
+			name = DictidyTests;
+			packageProductDependencies = (
+			);
+			productName = DictidyTests;
+			productReference = AF42036E88D348486F30C110 /* DictidyTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 		C92F272405DEBE2AD419F23E /* DictidyTranslation */ = {
 			isa = PBXNativeTarget;
@@ -208,6 +250,9 @@
 					55A6FD199A4C8B839C31B5A5 = {
 						ProvisioningStyle = Automatic;
 					};
+					7AC695DCED72A268843579D3 = {
+						ProvisioningStyle = Automatic;
+					};
 					C92F272405DEBE2AD419F23E = {
 						ProvisioningStyle = Automatic;
 					};
@@ -229,9 +274,21 @@
 			targets = (
 				55A6FD199A4C8B839C31B5A5 /* Dictidy */,
 				C92F272405DEBE2AD419F23E /* DictidyTranslation */,
+				7AC695DCED72A268843579D3 /* DictidyTests */,
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		EC87A522D8A6B5D32A92E63B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7227B7961766BF3A4EB0E6AB /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		1435D0FD86B1814842B36E9A /* Sources */ = {
@@ -277,6 +334,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C3062B0D8D84CD725B4F1433 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4DE27A584109B70FCBC7B4A0 /* RewriteTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -284,6 +349,11 @@
 			isa = PBXTargetDependency;
 			target = C92F272405DEBE2AD419F23E /* DictidyTranslation */;
 			targetProxy = E40D590853BDCA7B09D7E48F /* PBXContainerItemProxy */;
+		};
+		CB5F5D1BDD10E4F96A9DA83B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 55A6FD199A4C8B839C31B5A5 /* Dictidy */;
+			targetProxy = E24F6A942392F59613FB25DA /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -470,6 +540,38 @@
 			};
 			name = Debug;
 		};
+		6BD5ECC6BC346B45C0548F93 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bshkatrin.dictidy.ios.DictidyTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Dictidy.app/Dictidy";
+			};
+			name = Release;
+		};
+		D6FD7EF36BA37753589CB462 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bshkatrin.dictidy.ios.DictidyTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Dictidy.app/Dictidy";
+			};
+			name = Debug;
+		};
 		E0CAC2161DB1AA21EA959FCB /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -495,6 +597,15 @@
 			buildConfigurations = (
 				2DE582E78F20FC1CEA456214 /* Debug */,
 				037C292245AB7D9E98A416F2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		0BE2427DBEBD3AB48B4109C3 /* Build configuration list for PBXNativeTarget "DictidyTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D6FD7EF36BA37753589CB462 /* Debug */,
+				6BD5ECC6BC346B45C0548F93 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
