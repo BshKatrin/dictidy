@@ -4,9 +4,8 @@
 
 Build only Dictidy’s rewriting experience for iPhone. The independent iOS repository lives here;
 use the macOS repository at ~/Projects/opensource/dictidy on dev as a behavior reference, not a
-working directory to modify. The prior thread export was read after the thread API could not find it. It confirms personal use,
-Translate integration as the first choice, optional automatic rewriting, and a fixed-string replacement
-prototype as the initial integration check.
+working directory to modify. This is a personal-use app: Translate is the primary integration, with
+optional automatic rewriting. A fixed-string replacement prototype verifies the host interaction.
 Shared/Core contains MIT-licensed source copied from that repository; keep its prompts and
 provider behavior consistent. No dictation, microphone permissions, clipboard monitoring, or backend.
 
@@ -62,8 +61,7 @@ Build: `xcodebuild -project Dictidy.xcodeproj -scheme Dictidy -sdk iphonesimulat
 Core tests: `swift test`. iOS tests: `xcodebuild -project Dictidy.xcodeproj -scheme Dictidy -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGN_IDENTITY=- test`.
 Use device tools to open and drive the simulator. Verify app setup, missing credentials, error recovery,
 styles, selection invalidation, and real Translate integration. The upstream source revision is 64e6af05498fc36a1e9f1f09aeececd2367c1bac.
-Do not claim network-backed success
-without a configured credential. Simulator test fixtures must be DEBUG-only and explicitly enabled.
+Do not claim network-backed success without a configured credential. Simulator test fixtures must be DEBUG-only and explicitly enabled.
 Simulator builds must be ad-hoc signed (CODE_SIGN_IDENTITY=-) so simulated entitlements are embedded;
 CODE_SIGNING_ALLOWED=NO can compile but cannot verify shared Keychain or translation eligibility.
 Physical-device signing needs your Apple team, registered bundle IDs, app group and capabilities;
@@ -88,6 +86,9 @@ Commit logical increments with imperative messages. Never commit keys, provision
   `fill <field> ""` command unexpectedly submitted the dummy text while clearing the sample draft.
   Do not use this command to clear Messages; no Send action was requested.
 - Release builds for the physical iPhone SDK compile successfully (not installed on hardware).
+- Continue with ChatGPT opens the official auth.openai.com sign-in page in an in-app Safari sheet.
+  Tested dismissal/presentation corrections; simulator fixed-response mode was switched off afterward.
+  The sign-in UI has one modal anchor and borderless buttons to avoid Form row-wide activation.
 - Live ChatGPT account authorization and real provider rewrite quality require the user's sign-in;
   synthetic tests and fixed-response UI checks do not establish live subscription eligibility.
 - `Scripts/check.sh` regenerates the project and runs the core plus simulator suites.
