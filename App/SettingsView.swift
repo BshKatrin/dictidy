@@ -10,8 +10,11 @@ struct SettingsView: View {
         Form {
             Section("Rewrite provider") {
                 Picker("Provider", selection: $settings.provider) {
-                    ForEach(RewriteProvider.apiKeyProviders, id: \.self) { Text($0.displayName).tag($0) }
+                    ForEach(RewriteProvider.allCases, id: \.self) { Text($0.displayName).tag($0) }
                 }
+                if settings.provider == .chatgpt {
+                    ChatGPTConnectionView(settings: settings)
+                } else {
                 SecureField("API key", text: $key).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .accessibilityIdentifier("apiKey")
                 Button("Save key") {
@@ -20,6 +23,7 @@ struct SettingsView: View {
                         message = key.isEmpty ? "Key removed." : "Key saved in Keychain."
                     } catch { message = error.localizedDescription }
                 }.disabled(!keyLoaded)
+                }
                 TextField("Model ID from your provider", text: $settings.modelID)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                 Text("Use a text model available in your API account. Keys and models for ChatGPT subscriptions are separate from API access.")
@@ -74,6 +78,7 @@ struct SettingsView: View {
             keyLoaded = false
             key = ""
             message = nil
+            guard settings.provider != .chatgpt else { return }
             do {
                 key = try CredentialStore.load(settings.provider)
                 keyLoaded = true

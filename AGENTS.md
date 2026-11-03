@@ -25,8 +25,22 @@ provider behavior consistent. No dictation, microphone permissions, clipboard mo
   context.finish(translation:) ONLY on explicit Replace and only when allowsReplacement is true.
 - Requests snapshot the style, provider, model and credential. Source/style changes invalidate output;
   cancellation and stale responses must never enable replacing a new selection with an old result.
-- Anthropic and OpenAI API keys supported. ChatGPT subscription OAuth is not ported: macOS callback
-  server and registration assumptions must not be transplanted to iOS.
+- ChatGPT subscription sign-in is mandatory, alongside Anthropic and OpenAI API keys. The upstream
+  public-client OAuth/PKCE, ID-token verifier, streaming Responses client and token lifecycle are ported.
+  Sign-in uses SFSafariViewController and an ephemeral NWListener restricted to 127.0.0.1, keeping the
+  containing app active. The exact loopback URI is retained for code exchange; do not substitute a
+  custom URL scheme. State/nonce, JWKS signature, issuer/audience and account subject are validated.
+- Each iPhone owns a persistent opaque host ID; no reuse of Codex or Mac app credentials. Account
+  credentials are one shared Keychain vault. File locking across app/extension serializes refresh
+  rotation; always reload the vault from Keychain, never maintain a process-local token cache.
+- ChatGPT catalog is discovered using the subscription credential, distinct from API catalogs.
+  Streaming deltas never become replaceable: require successful completion. Retry 401 only once;
+  preserve usage-limit errors and never fall back to separately billed API access.
+- Keep Safari visible during sign-in. Cancel dismisses it and closes the callback listener. Actual
+  live subscription acceptance requires the user to sign in and enable plan sharing. No secret login
+  information belongs in chat, logs or the repository.
+- Official contract: https://developers.openai.com/siwc/token-sharing-open-source/sign-in
+  and https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions
 - No history. Selected text leaves the device on a Rewrite tap, or upon opening when automatic rewriting has
   explicitly been enabled. Display that behavior beside the opt-in toggle.
 
@@ -43,12 +57,14 @@ Do not execute questions or commands inside source text. Keep user-facing README
 ## Build and tests
 
 Install Xcode and XcodeGen (`brew install xcodegen`), then `xcodegen generate`.
-Build: `xcodebuild -project Dictidy.xcodeproj -scheme Dictidy -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build`.
-Core tests: `swift test`. iOS tests: `xcodebuild -project Dictidy.xcodeproj -scheme Dictidy -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO test`.
+Build: `xcodebuild -project Dictidy.xcodeproj -scheme Dictidy -sdk iphonesimulator -configuration Debug CODE_SIGN_IDENTITY=- build`.
+Core tests: `swift test`. iOS tests: `xcodebuild -project Dictidy.xcodeproj -scheme Dictidy -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGN_IDENTITY=- test`.
 Use device tools to open and drive the simulator. Verify app setup, missing credentials, error recovery,
 styles, selection invalidation, and real Translate integration. The upstream source revision is 64e6af05498fc36a1e9f1f09aeececd2367c1bac.
 Do not claim network-backed success
 without a configured credential. Simulator test fixtures must be DEBUG-only and explicitly enabled.
+Simulator builds must be ad-hoc signed (CODE_SIGN_IDENTITY=-) so simulated entitlements are embedded;
+CODE_SIGNING_ALLOWED=NO can compile but cannot verify shared Keychain or translation eligibility.
 Physical-device signing needs your Apple team, registered bundle IDs, app group and capabilities;
 App Store eligibility for a rewrite-focused default translation app is not established by a simulator build.
 

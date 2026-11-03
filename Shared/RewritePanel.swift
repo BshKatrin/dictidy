@@ -8,11 +8,12 @@ struct RewritePanel: View {
     var cancel: (() -> Void)?
     @Bindable var settings: SettingsStore
     @State private var session = RewriteSession()
+    @AppStorage("chatgpt.revision", store: UserDefaults(suiteName: SettingsStore.group)) private var chatgptRevision = ""
     @State private var setupError: String?
 
     private var configuration: String {
         [settings.provider.rawValue, settings.modelID, settings.basePrompt,
-         settings.selectedInstruction?.systemPrompt ?? "", settings.selectedID?.uuidString ?? ""].joined(separator: "\n")
+         settings.selectedInstruction?.systemPrompt ?? "", settings.selectedID?.uuidString ?? "", chatgptRevision].joined(separator: "\n")
     }
 
     var body: some View {
