@@ -6,6 +6,7 @@ struct RewritePanel: View {
     var allowsReplacement = false
     var replace: ((String) -> Void)?
     var cancel: (() -> Void)?
+    var autoRunOnOpen = false
     @Bindable var settings: SettingsStore
     @State private var session = RewriteSession()
     @AppStorage("chatgpt.revision", store: UserDefaults(suiteName: SettingsStore.group)) private var chatgptRevision = ""
@@ -67,7 +68,7 @@ struct RewritePanel: View {
         .onChange(of: configuration) { _, _ in invalidate() }
         .onDisappear { session.invalidate() }
         .task(id: source) {
-            if settings.autoRewrite, !source.isEmpty { rewrite() }
+            if autoRunOnOpen, settings.autoRewrite, !source.isEmpty { rewrite() }
         }
     }
 
@@ -103,7 +104,7 @@ struct TranslationPanel: View {
             RewritePanel(source: context.inputText.map { String($0.characters) } ?? "",
                          allowsReplacement: context.allowsReplacement,
                          replace: { context.finish(translation: AttributedString($0)) },
-                         cancel: { context.finish(translation: nil) }, settings: settings)
+                         cancel: { context.finish(translation: nil) }, autoRunOnOpen: true, settings: settings)
                 .padding()
         }
         .onAppear { context.expandSheet() }

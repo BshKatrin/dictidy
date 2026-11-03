@@ -9,7 +9,7 @@ struct ChatGPTConnectionView: View {
     @State private var error: String?
 
     var body: some View {
-        Group {
+        VStack(alignment: .leading, spacing: 12) {
             if !service.accounts.isEmpty {
                 Picker("ChatGPT account", selection: Binding(
                     get: { service.selectedAccountID ?? "" }, set: { service.selectAccount($0); models = [] })) {
@@ -17,12 +17,15 @@ struct ChatGPTConnectionView: View {
                 }.disabled(service.isBusy)
             }
             Button("Continue with ChatGPT") { service.signIn() }.disabled(service.isBusy)
-            Button("Add another ChatGPT account") { service.signIn(addAccount: true) }.disabled(service.isBusy)
+            if !service.accounts.isEmpty {
+                Button("Add another ChatGPT account") { service.signIn(addAccount: true) }.disabled(service.isBusy)
+            }
             if service.isSigningIn {
                 ProgressView("Waiting for ChatGPT sign-in…")
                 Button("Cancel sign-in") { service.cancelSignIn() }
             }
             if service.isConnected {
+                if !settings.modelID.isEmpty { Text("Selected model: " + settings.modelID).font(.caption) }
                 Button("Refresh ChatGPT models") { Task { await refreshModels() } }.disabled(loading)
                 if !models.isEmpty {
                     Picker("ChatGPT model", selection: $settings.modelID) {
@@ -37,6 +40,7 @@ struct ChatGPTConnectionView: View {
                 .font(.caption)
             if let message = error ?? service.message { Text(message).font(.caption) }
         }
+        .buttonStyle(.borderless)
         .sheet(item: $service.browserRequest) { request in
             SignInBrowser(url: request.url, cancel: service.cancelSignIn).ignoresSafeArea()
                 .interactiveDismissDisabled()
@@ -44,6 +48,10 @@ struct ChatGPTConnectionView: View {
         .alert("ChatGPT plan connected", isPresented: $service.showPlanConfirmation) {
             Button("OK", role: .cancel) {}
         } message: { Text("Rewrites use your ChatGPT plan sharing allowance. You can manage or revoke access through Manage ChatGPT usage.") }
+        .task { if service.isConnected { await refreshModels() } }
+        .onChange(of: service.isConnected) { _, connected in
+            if connected { Task { await refreshModels() } }
+        }
         .onChange(of: service.selectedAccountID) { _, _ in settings.modelID = ""; models = [] }
     }
 

@@ -42,7 +42,8 @@ provider behavior consistent. No dictation, microphone permissions, clipboard mo
 - Official contract: https://developers.openai.com/siwc/token-sharing-open-source/sign-in
   and https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions
 - No history. Selected text leaves the device on a Rewrite tap, or upon opening when automatic rewriting has
-  explicitly been enabled. Display that behavior beside the opt-in toggle.
+  explicitly been enabled. Automatic operation is restricted to the extension, never scratchpad typing.
+  Display that behavior beside the opt-in toggle.
 
 ## Swift practices
 
@@ -69,3 +70,24 @@ Physical-device signing needs your Apple team, registered bundle IDs, app group 
 App Store eligibility for a rewrite-focused default translation app is not established by a simulator build.
 
 Commit logical increments with imperative messages. Never commit keys, provisioning profiles or build output.
+
+## Verification record (2026-11-04)
+
+- Xcode 27.2; iPhone 17 simulator on iOS 27.2; deployment target remains iOS 18.4.
+- 13 macOS core tests and 15 simulator XCTest cases pass. The native ChatGPT case additionally
+  exercises real loopback HTTP, RSA/JWKS verification, cancellation, refresh serialization, account
+  switching, invalid/temporary grants, local/remote sign-out and bounded inference retries, all with
+  synthetic credentials. No real account tokens were read or copied.
+- Ad-hoc signed simulator build fixes the missing shared-Keychain entitlement seen in unsigned builds.
+- Confirmed Settings → Apps → Default Apps → Translation displays Dictidy.
+- Invoked real system Translate from the scratchpad's native editable selection, accepted the iOS
+  first-use disclosure, ran the DEBUG simulator fixed-response fixture, and replaced the original
+  selection. The original TextEditor reported the exact fixture output after dismissal.
+- Repeated the real Translate → rewrite fixture → Replace flow in an unsent Messages draft.
+  Messages reported the exact fixture output in its compose field. The automation tool's
+  `fill <field> ""` command unexpectedly submitted the dummy text while clearing the sample draft.
+  Do not use this command to clear Messages; no Send action was requested.
+- Release builds for the physical iPhone SDK compile successfully (not installed on hardware).
+- Live ChatGPT account authorization and real provider rewrite quality require the user's sign-in;
+  synthetic tests and fixed-response UI checks do not establish live subscription eligibility.
+- `Scripts/check.sh` regenerates the project and runs the core plus simulator suites.

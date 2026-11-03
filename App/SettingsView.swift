@@ -15,19 +15,20 @@ struct SettingsView: View {
                 if settings.provider == .chatgpt {
                     ChatGPTConnectionView(settings: settings)
                 } else {
-                SecureField("API key", text: $key).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .accessibilityIdentifier("apiKey")
-                Button("Save key") {
-                    do {
-                        try CredentialStore.save(key, provider: settings.provider)
-                        message = key.isEmpty ? "Key removed." : "Key saved in Keychain."
-                    } catch { message = error.localizedDescription }
-                }.disabled(!keyLoaded)
+                    SecureField("API key", text: $key)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .accessibilityIdentifier("apiKey")
+                    Button("Save key") {
+                        do {
+                            try CredentialStore.save(key, provider: settings.provider)
+                            message = key.isEmpty ? "Key removed." : "Key saved in Keychain."
+                        } catch { message = error.localizedDescription }
+                    }.disabled(!keyLoaded)
+                    TextField("Model ID from your provider", text: $settings.modelID)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    Text("Use a text model available in your API account. API usage is billed separately from ChatGPT subscriptions.")
+                        .font(.caption)
                 }
-                TextField("Model ID from your provider", text: $settings.modelID)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled()
-                Text("Use a text model available in your API account. Keys and models for ChatGPT subscriptions are separate from API access.")
-                    .font(.caption)
                 if let message { Text(message).font(.caption) }
             }
             Section {
