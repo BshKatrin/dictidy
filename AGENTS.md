@@ -4,7 +4,9 @@
 
 Build only Dictidy’s rewriting experience for iPhone. The independent iOS repository lives here;
 use the macOS repository at ~/Projects/opensource/dictidy on dev as a behavior reference, not a
-working directory to modify. The previous discussion thread was unavailable through the thread API.
+working directory to modify. The prior thread export was read after the thread API could not find it. It confirms personal use,
+Translate integration as the first choice, optional automatic rewriting, and a fixed-string replacement
+prototype as the initial integration check.
 Shared/Core contains MIT-licensed source copied from that repository; keep its prompts and
 provider behavior consistent. No dictation, microphone permissions, clipboard monitoring, or backend.
 
@@ -25,7 +27,8 @@ provider behavior consistent. No dictation, microphone permissions, clipboard mo
   cancellation and stale responses must never enable replacing a new selection with an old result.
 - Anthropic and OpenAI API keys supported. ChatGPT subscription OAuth is not ported: macOS callback
   server and registration assumptions must not be transplanted to iOS.
-- No history. Selected text leaves the device only on a Rewrite tap. Display consent information.
+- No history. Selected text leaves the device on a Rewrite tap, or upon opening when automatic rewriting has
+  explicitly been enabled. Display that behavior beside the opt-in toggle.
 
 ## Swift practices
 
@@ -43,7 +46,8 @@ Install Xcode and XcodeGen (`brew install xcodegen`), then `xcodegen generate`.
 Build: `xcodebuild -project Dictidy.xcodeproj -scheme Dictidy -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build`.
 Core tests: `swift test`. iOS tests: `xcodebuild -project Dictidy.xcodeproj -scheme Dictidy -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO test`.
 Use device tools to open and drive the simulator. Verify app setup, missing credentials, error recovery,
-styles, selection invalidation, and real Translate integration. Do not claim network-backed success
+styles, selection invalidation, and real Translate integration. The upstream source revision is 64e6af05498fc36a1e9f1f09aeececd2367c1bac.
+Do not claim network-backed success
 without a configured credential. Simulator test fixtures must be DEBUG-only and explicitly enabled.
 Physical-device signing needs your Apple team, registered bundle IDs, app group and capabilities;
 App Store eligibility for a rewrite-focused default translation app is not established by a simulator build.

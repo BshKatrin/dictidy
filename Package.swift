@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "DictidyCore",
-    platforms: [.macOS(.v13), .iOS("18.4")],
+    platforms: [.macOS(.v14), .iOS("18.4")],
     products: [.library(name: "DictidyCore", targets: ["DictidyCore"])],
     targets: [
         .target(name: "DictidyCore", path: "Shared/Core"),
