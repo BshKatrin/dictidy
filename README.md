@@ -1,0 +1,19 @@
+# Dictidy for iPhone
+
+Turn rough thoughts into clear writing, wherever you write.
+
+Dictidy brings the rewrite experience from the Mac to iPhone. Select text in an app, choose **Translate**, pick a writing style, then replace the selection with your improved text. No copy-and-paste round trip.
+
+Choose **Auto Clean** to tidy dictated speech or **Rewrite** for a polished, natural message. You can also create your own styles.
+
+## Get started
+
+Requires iOS 18.4 or later. Open Dictidy, add an Anthropic or OpenAI API key in Settings, and choose a model. Then choose Dictidy in **Settings → Apps → Default Apps → Translation**.
+
+Select text in an editable field and tap **Translate** in the selection menu. Review the rewrite and tap **Replace selection**. In read-only text, you can review and copy the result instead. Availability depends on the source app supporting the system text-selection menu.
+
+Text is sent only when you tap Rewrite, to your selected provider. API usage is billed by that provider. Credentials are stored in the iPhone Keychain. Dictidy does not keep a rewrite history or run its own server.
+
+This app focuses on rewriting. It does not include the Mac app’s dictation engine.
+
+Development and testing details are in [AGENTS.md](AGENTS.md). Based on the MIT-licensed [Dictidy](https://github.com/danb235/dictidy).
