@@ -8,6 +8,9 @@ Choose **Auto Clean** to tidy dictated speech or **Rewrite** for a polished, nat
 
 ## Get started
 
+Installing the Translate integration on your own iPhone requires an Apple Developer Program team;
+Apple’s free Personal Team cannot provision its Default Translation App capability. App Store publication is not required.
+
 Requires iOS 18.4 or later. Open Dictidy, connect your ChatGPT subscription or add an Anthropic or OpenAI API key in Settings, and choose a model. Then choose Dictidy in **Settings → Apps → Default Apps → Translation**.
 
 Select text in an editable field and tap **Translate** in the selection menu. Review the rewrite and tap **Replace selection**. In read-only text, you can review and copy the result instead. Availability depends on the source app supporting the system text-selection menu.

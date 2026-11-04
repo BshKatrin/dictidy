@@ -8,3 +8,5 @@ xcuserdata/
 *.xcresult
 
 build-device/
+build-install/
+.swiftpm/

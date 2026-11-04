@@ -92,3 +92,20 @@ Commit logical increments with imperative messages. Never commit keys, provision
 - Live ChatGPT account authorization and real provider rewrite quality require the user's sign-in;
   synthetic tests and fixed-response UI checks do not establish live subscription eligibility.
 - `Scripts/check.sh` regenerates the project and runs the core plus simulator suites.
+
+## Physical-device signing blocker (2026-11-04)
+
+A connected iPhone 15 is recognized by Xcode. A development signing attempt using the installed
+Apple Development certificate and its Personal Team fails during provisioning with:
+
+> Personal development teams ... do not support the Default Translation App capability.
+
+The extension profile also reports an App Group entitlement mismatch. The full Translate integration
+requires a development team that supports Default Translation App and the shared App Group. Simulator
+success and unsigned iPhone SDK compilation do not prove that a Personal Team can provision this app.
+Do not remove the translation entitlement or shared group to conceal the error: that would disable the
+primary feature. After an eligible team is available, select it for both Dictidy and DictidyTranslation,
+register/enable the App Group for both bundle IDs, and regenerate development provisioning profiles.
+Open Dictidy.xcodeproj (Package.swift is only the core test package), select the Dictidy scheme and
+connected iPhone, and use Product → Run (Cmd-R) to build, install and launch. Product → Build (Cmd-B)
+only builds the product; it does not install it.
