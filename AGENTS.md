@@ -11,8 +11,10 @@ provider behavior consistent. No dictation, microphone permissions, clipboard mo
 
 ## Architecture
 
-- SwiftUI containing app: rewrite scratchpad, setup guidance, provider credentials, editable base
-  prompt and style instructions. User-configured API model IDs; no hard-coded assumed availability.
+- SwiftUI containing app: rewrite scratchpad, setup guidance behind the Help button, provider
+  credentials, editable base prompt and style instructions. Model IDs are user-configured.
+- The iOS app icon comes from the Mac project's Resources/AppIcon.svg. Render the original waveform
+  and gradient edge to edge so iOS can apply the corner mask.
 - ExtensionKit TranslationUIProvider extension, iOS 18.4+. Use EXAppExtensionAttributes with
   com.apple.public.translation-ui-provider; this is NOT an NSExtension-based action extension.
 - Both targets compile Shared. Settings use group.com.bshkatrin.dictidy.ios UserDefaults; Keychain

@@ -8,47 +8,69 @@ struct DictidyApp: App {
 struct HomeView: View {
     @State private var settings = SettingsStore()
     @State private var source = ""
+    @State private var showsHelp = false
     @FocusState private var editing: Bool
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Image(systemName: "text.badge.checkmark").font(.largeTitle).foregroundStyle(.tint)
-                        Text("Your words, clearer.").font(.largeTitle.bold())
-                        Text("Clean up dictated thoughts or polish a message, right where you’re writing.")
-                            .foregroundStyle(.secondary)
-                    }
-                    GroupBox("Rewrite in any supported app") {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("1. Add your provider key and model in Settings.")
-                            Text("2. In iPhone Settings → Apps → Default Apps → Translation, choose Dictidy.")
-                            Text("3. Select text → Translate → Rewrite → Replace selection.")
-                            Text("You keep your usual keyboard. The menu command is still called Translate.")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }.frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    VStack(alignment: .leading) {
-                        Text("Try a rewrite").font(.title2.bold())
-                        TextEditor(text: $source).frame(minHeight: 120).padding(8)
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Text to rewrite")
+                            .font(.subheadline.weight(.medium))
+                            .accessibilityHidden(true)
+                        TextEditor(text: $source)
+                            .frame(minHeight: 140)
+                            .scrollContentBackground(.hidden)
+                            .padding(8)
                             .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
                             .focused($editing)
-                            .accessibilityLabel("Text to rewrite").accessibilityIdentifier("sourceEditor")
-                        Text("You can also select text here and use the system Translate menu.")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .accessibilityLabel("Text to rewrite")
+                            .accessibilityIdentifier("sourceEditor")
                     }
                     RewritePanel(source: source, settings: settings)
-                }.padding()
+                }
+                .padding()
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Dictidy")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Help", systemImage: "questionmark.circle") {
+                        editing = false
+                        showsHelp = true
+                    }
+                    .labelStyle(.iconOnly)
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink("Settings") { SettingsView(settings: settings) }
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Done") { editing = false }
+                }
+            }
+            .sheet(isPresented: $showsHelp) { RewriteHelpView() }
+        }
+    }
+}
+
+private struct RewriteHelpView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Text("1. In Dictidy Settings, connect your ChatGPT plan or add an API key, then choose a model.")
+                Text("2. In iPhone Settings → Apps → Default Apps → Translation, choose Dictidy.")
+                Text("3. Select text in an app, then tap Translate → Rewrite → Replace selection.")
+            }
+            .navigationTitle("Rewrite in other apps")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
                 }
             }
         }

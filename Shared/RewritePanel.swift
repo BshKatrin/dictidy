@@ -5,7 +5,6 @@ struct RewritePanel: View {
     let source: String
     var allowsReplacement = false
     var replace: ((String) -> Void)?
-    var cancel: (() -> Void)?
     var autoRunOnOpen = false
     @Bindable var settings: SettingsStore
     @State private var session = RewriteSession()
@@ -19,20 +18,18 @@ struct RewritePanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Label("Dictidy", systemImage: "text.badge.checkmark").font(.headline)
-                Spacer()
-                if let cancel { Button("Cancel", action: cancel) }
-            }
             Picker("Writing style", selection: $settings.selectedID) {
                 ForEach(settings.instructions) { style in
                     Text(style.name).tag(Optional(style.id))
                 }
             }
             .pickerStyle(.menu)
-            GroupBox("Original") {
-                Text(source.isEmpty ? "No selected text" : source)
-                    .frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
+            if autoRunOnOpen, !source.isEmpty {
+                DisclosureGroup("Original") {
+                    Text(source)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .textSelection(.enabled)
+                }
             }
             if !session.output.isEmpty {
                 GroupBox("Rewritten") {
@@ -42,8 +39,8 @@ struct RewritePanel: View {
                     Button("Replace selection") { replace(session.output) }
                         .buttonStyle(.borderedProminent)
                         .accessibilityIdentifier("replaceSelection")
-                } else {
-                    Text("This view does not allow replacing the source. Select the result to copy it.")
+                } else if autoRunOnOpen {
+                    Text("Touch and hold to copy the result.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -55,13 +52,16 @@ struct RewritePanel: View {
                     ProgressView("Rewriting…")
                     Spacer()
                     Button("Stop") { session.invalidate() }
+                } else if !session.output.isEmpty {
+                    Button("Try again", action: rewrite)
+                        .accessibilityIdentifier("rewriteButton")
                 } else {
-                    Button(session.output.isEmpty ? "Rewrite" : "Try again", action: rewrite)
+                    Button("Rewrite", action: rewrite)
                         .buttonStyle(.borderedProminent).disabled(source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityIdentifier("rewriteButton")
                 }
             }
-            Text("Text is sent to \(settings.provider.displayName) when you rewrite. Automatic rewriting follows your Settings choice.")
+            Text("Text is sent to \(settings.provider.displayName) to rewrite.")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .onChange(of: source) { _, _ in invalidate() }
@@ -104,9 +104,8 @@ struct TranslationPanel: View {
             RewritePanel(source: context.inputText.map { String($0.characters) } ?? "",
                          allowsReplacement: context.allowsReplacement,
                          replace: { context.finish(translation: AttributedString($0)) },
-                         cancel: { context.finish(translation: nil) }, autoRunOnOpen: true, settings: settings)
+                         autoRunOnOpen: true, settings: settings)
                 .padding()
         }
-        .onAppear { context.expandSheet() }
     }
 }

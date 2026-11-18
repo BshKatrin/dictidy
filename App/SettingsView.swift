@@ -33,7 +33,7 @@ struct SettingsView: View {
             }
             Section {
                 Toggle("Rewrite automatically on opening", isOn: $settings.autoRewrite)
-                Text("When enabled, selecting Translate sends the selection to your chosen provider immediately, using the selected writing style. Otherwise, tap Rewrite to send it.")
+                Text("Opening Translate sends the selection to your provider and runs your default writing style.")
                     .font(.caption)
             } header: { Text("Seamless rewriting") }
             Section("Writing styles") {
