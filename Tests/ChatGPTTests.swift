@@ -38,11 +38,13 @@ final class ChatGPTTests: XCTestCase {
 
     func testSubscriptionRequestContractAndCompletion() async throws {
         let client = ChatGPTClient(accessToken: "synthetic", connectionID: "account")
-        let result = try await client.rewrite(text: "source", systemPrompt: "style", model: "plan-model") { request in
+        let result = try await client.rewrite(text: "source", systemPrompt: "style", model: "gpt-6.1-sol",
+                                             reasoningEffort: .high) { request in
             let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(request.httpBody)) as? [String: Any])
             XCTAssertEqual(body["stream"] as? Bool, true)
             XCTAssertEqual(body["store"] as? Bool, false)
             XCTAssertNil(body["max_output_tokens"])
+            XCTAssertEqual(body["reasoning"] as? [String: String], ["effort": "high"])
             let lines = AsyncThrowingStream<String, Error> { continuation in
                 continuation.yield(#"data: {"type":"response.completed","response":{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"Finished."}]}]}}"#)
                 continuation.yield("")

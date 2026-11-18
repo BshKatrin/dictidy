@@ -15,6 +15,9 @@ Requires iOS 18.4 or later. Open Dictidy, choose a rewrite provider and model in
 
 Select text in an editable field and tap **Translate** in the selection menu. Review the rewrite and tap **Replace selection**. In read-only text, you can review and copy the result instead. Availability depends on the source app supporting the system text-selection menu.
 
+For supported OpenAI, ChatGPT plan, and Anthropic models, use **Reasoning effort** in Settings.
+Dictidy remembers the choice for each provider and model. **Model default** lets the provider choose.
+
 For a self-hosted model, pick **Local / custom server** and enter its OpenAI-compatible API base URL
 (for example, `http://192.168.1.10:11434/v1`). Save the server with an optional bearer token, then
 tap **Load models** or enter the model ID. For a server on your local network, use **Load models**

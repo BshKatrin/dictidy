@@ -22,6 +22,18 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(restored.selectedInstruction?.name, "Custom")
         XCTAssertEqual(restored.modelID, "anthropic-model")
         XCTAssertEqual(restored.provider, .anthropic)
+
+        settings.provider = .openai
+        settings.modelID = "gpt-6-sol"
+        settings.reasoningEffort = ReasoningEffort.none
+        settings.modelID = "gpt-4.1"
+        XCTAssertTrue(settings.reasoningEffortOptions.isEmpty)
+        XCTAssertNil(settings.reasoningEffort)
+        settings.modelID = "gpt-6-sol"
+        XCTAssertEqual(SettingsStore(defaults: defaults).reasoningEffort, ReasoningEffort.none)
+        settings.provider = .chatgpt
+        settings.modelID = "gpt-6-sol"
+        XCTAssertNil(settings.reasoningEffort)
     }
 }
 #endif

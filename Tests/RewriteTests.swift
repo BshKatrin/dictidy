@@ -33,10 +33,11 @@ final class RewriteTests: XCTestCase {
             let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(request.httpBody)) as? [String: Any])
             XCTAssertEqual(body["store"] as? Bool, false)
             XCTAssertEqual(body["instructions"] as? String, "style")
+            XCTAssertEqual(body["reasoning"] as? [String: String], ["effort": "low"])
             let data = Data(#"{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"Clean text."}]}]}"#.utf8)
             return (data, HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
         }
-        let result = try await client.rewrite(text: rewriteInputMessage("rough text"), systemPrompt: "style", model: "test-model")
+        let result = try await client.rewrite(text: rewriteInputMessage("rough text"), systemPrompt: "style", model: "gpt-6.2-sol", reasoningEffort: .low)
         XCTAssertEqual(result, "Clean text.")
     }
 
@@ -100,11 +101,13 @@ final class RewriteTests: XCTestCase {
             XCTAssertEqual(request.url?.absoluteString, "https://api.anthropic.com/v1/messages")
             XCTAssertEqual(request.value(forHTTPHeaderField: "x-api-key"), "synthetic-test-key")
             let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(request.httpBody)) as? [String: Any])
-            XCTAssertEqual(body["model"] as? String, "test-model")
+            XCTAssertEqual(body["model"] as? String, "claude-sonnet-4-6")
+            XCTAssertEqual(body["output_config"] as? [String: String], ["effort": "medium"])
+            XCTAssertEqual(body["thinking"] as? [String: String], ["type": "adaptive"])
             let data = Data(#"{"stop_reason":"end_turn","content":[{"type":"text","text":"Clean text."}]}"#.utf8)
             return (data, HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
         }
-        let result = try await client.rewrite(text: "input", systemPrompt: "rules", model: "test-model")
+        let result = try await client.rewrite(text: "input", systemPrompt: "rules", model: "claude-sonnet-4-6", reasoningEffort: .medium)
         XCTAssertEqual(result, "Clean text.")
     }
 

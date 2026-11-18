@@ -13,6 +13,7 @@ struct RewritePanel: View {
 
     private var configuration: String {
         [settings.provider.rawValue, settings.modelID, settings.basePrompt,
+         settings.reasoningEffort?.rawValue ?? "",
          settings.compatibleServer?.id.uuidString ?? "",
          settings.selectedInstruction?.systemPrompt ?? "", settings.selectedID?.uuidString ?? "", chatgptRevision].joined(separator: "\n")
     }

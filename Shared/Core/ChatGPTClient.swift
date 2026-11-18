@@ -88,16 +88,18 @@ public struct ChatGPTClient: Sendable {
         } catch { throw ChatGPTError.invalidResponse("Unexpected model catalog.") }
     }
 
-    public func rewrite(text: String, systemPrompt: String, model: String,
+    public func rewrite(text: String, systemPrompt: String, model: String, reasoningEffort: ReasoningEffort? = nil,
                         streamTransport: StreamTransport) async throws -> String {
         var request = try request("responses")
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
-        request.httpBody = try JSONSerialization.data(withJSONObject: [
+        var payload: [String: Any] = [
             "model": model, "instructions": systemPrompt,
             "input": [["role": "user", "content": text]], "store": false, "stream": true
-        ])
+        ]
+        if let reasoningEffort { payload["reasoning"] = ["effort": reasoningEffort.rawValue] }
+        request.httpBody = try JSONSerialization.data(withJSONObject: payload)
         // max_output_tokens and the other API-key tuning fields are unsupported on this route.
         let (lines, response) = try await streamTransport(request)
         let http = response as? HTTPURLResponse

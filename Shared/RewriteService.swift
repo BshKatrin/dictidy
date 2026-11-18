@@ -16,6 +16,7 @@ struct RewriteRequest {
     let prompt: String
     let provider: RewriteProvider
     let model: String
+    let reasoningEffort: ReasoningEffort?
     let key: String
     let accountID: String?
     let compatibleServer: CompatibleServerConfiguration?
@@ -44,15 +45,18 @@ struct RewriteRequest {
         self.prompt = Instruction.composeSystemPrompt(base: settings.basePrompt, style: style.systemPrompt)
         self.provider = settings.provider
         self.model = model
+        reasoningEffort = settings.reasoningEffort
     }
 
     @MainActor func perform() async throws -> String {
         let input = rewriteInputMessage(text)
         switch provider {
         case .anthropic:
-            return try await AnthropicClient(apiKey: key).rewrite(text: input, systemPrompt: prompt, model: model)
+            return try await AnthropicClient(apiKey: key).rewrite(
+                text: input, systemPrompt: prompt, model: model, reasoningEffort: reasoningEffort)
         case .openai:
-            return try await OpenAIClient(apiKey: key).rewrite(text: input, systemPrompt: prompt, model: model)
+            return try await OpenAIClient(apiKey: key).rewrite(
+                text: input, systemPrompt: prompt, model: model, reasoningEffort: reasoningEffort)
         case .compatible:
             guard let compatibleServer else { throw CompatibleServerError.invalidAddress }
             let client = CompatibleServerClient(configuration: compatibleServer, token: key) {
@@ -64,7 +68,8 @@ struct RewriteRequest {
             let service = ChatGPTSignInService()
             return try await service.authorized(accountID: accountID) { token in
                 try await ChatGPTClient(accessToken: token, connectionID: accountID).rewrite(
-                    text: input, systemPrompt: prompt, model: model, streamTransport: { try await ChatGPTHTTP.stream($0) })
+                    text: input, systemPrompt: prompt, model: model, reasoningEffort: reasoningEffort,
+                    streamTransport: { try await ChatGPTHTTP.stream($0) })
             }
         }
     }

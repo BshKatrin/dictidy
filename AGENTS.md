@@ -42,6 +42,9 @@ provider behavior consistent. No dictation, microphone permissions, clipboard mo
   Keychain. Changing the base URL clears the model selection. Never attach cloud provider credentials
   or follow HTTP redirects. Use the containing app's Load models action to establish local network
   access before using the extension. ATS allows local networking in both targets.
+- Reasoning effort is stored per provider and model. The picker uses documented model families.
+  Model default omits the field. OpenAI and ChatGPT plan use `reasoning.effort`. Anthropic uses
+  `output_config.effort` with adaptive thinking on models that support it.
 - Keep Safari visible during sign-in. Cancel dismisses it and closes the callback listener. Actual
   live subscription acceptance requires the user to sign in and enable plan sharing. No secret login
   information belongs in chat, logs or the repository.

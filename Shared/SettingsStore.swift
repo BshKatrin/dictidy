@@ -15,6 +15,7 @@ final class SettingsStore {
     }
     private(set) var compatibleServer: CompatibleServerConfiguration?
     var modelID: String { didSet { persist() } }
+    private var reasoningEfforts: [String: String]
     var basePrompt: String { didSet { persist() } }
     var instructions: [Instruction] { didSet { persist() } }
     var selectedID: UUID? { didSet { persist() } }
@@ -27,6 +28,7 @@ final class SettingsStore {
         compatibleServer = defaults.data(forKey: "compatibleServer").flatMap {
             try? JSONDecoder().decode(CompatibleServerConfiguration.self, from: $0)
         }
+        reasoningEfforts = defaults.dictionary(forKey: "reasoningEfforts") as? [String: String] ?? [:]
         basePrompt = defaults.string(forKey: "basePrompt") ?? Instruction.baseSystemPromptDefault
         let savedInstructions = defaults.data(forKey: "instructions").flatMap {
             try? JSONDecoder().decode([Instruction].self, from: $0)
@@ -34,6 +36,26 @@ final class SettingsStore {
         instructions = savedInstructions
         selectedID = defaults.string(forKey: "selectedID").flatMap(UUID.init(uuidString:)) ?? savedInstructions.first?.id
         autoRewrite = defaults.bool(forKey: "autoRewrite")
+    }
+
+    var reasoningEffortOptions: [ReasoningEffort] {
+        ReasoningEffort.options(provider: provider, model: modelID)
+    }
+
+    var reasoningEffort: ReasoningEffort? {
+        get {
+            guard let raw = reasoningEfforts[reasoningKey], let effort = ReasoningEffort(rawValue: raw),
+                  reasoningEffortOptions.contains(effort) else { return nil }
+            return effort
+        }
+        set {
+            reasoningEfforts[reasoningKey] = newValue?.rawValue
+            defaults.set(reasoningEfforts, forKey: "reasoningEfforts")
+        }
+    }
+
+    private var reasoningKey: String {
+        provider.rawValue + ":" + modelID.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     var selectedInstruction: Instruction? { instructions.first { $0.id == selectedID } ?? instructions.first }

@@ -31,6 +31,14 @@ struct SettingsView: View {
                     Text("Use a text model available in your API account. API usage is billed separately from ChatGPT subscriptions.")
                         .font(.caption)
                 }
+                if !settings.reasoningEffortOptions.isEmpty {
+                    Picker("Reasoning effort", selection: $settings.reasoningEffort) {
+                        Text("Model default").tag(nil as ReasoningEffort?)
+                        ForEach(settings.reasoningEffortOptions, id: \.self) { effort in
+                            Text(effort.label).tag(Optional(effort))
+                        }
+                    }
+                }
                 if let message { Text(message).font(.caption) }
             }
             Section {

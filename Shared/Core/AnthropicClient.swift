@@ -69,13 +69,20 @@ public struct AnthropicClient {
 
     /// Rewrite `text` using the given instruction (system prompt) and model.
     public func rewrite(text: String, systemPrompt: String, model: String,
-                        maxTokens: Int = 8192, timeout: TimeInterval = 60) async throws -> String {
-        let payload: [String: Any] = [
+                        maxTokens: Int = 8192, timeout: TimeInterval = 60,
+                        reasoningEffort: ReasoningEffort? = nil) async throws -> String {
+        var payload: [String: Any] = [
             "model": model,
             "max_tokens": maxTokens,
             "system": systemPrompt,
             "messages": [["role": "user", "content": text]]
         ]
+        if let reasoningEffort {
+            payload["output_config"] = ["effort": reasoningEffort.rawValue]
+            if !model.hasPrefix("claude-opus-4-5") {
+                payload["thinking"] = ["type": "adaptive"]
+            }
+        }
         let body = try JSONSerialization.data(withJSONObject: payload)
         let (data, response) = try await send(makeRequest("/v1/messages", method: "POST", body: body, timeout: timeout))
         try Self.validate(response, data)

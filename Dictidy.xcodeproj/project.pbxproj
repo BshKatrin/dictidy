@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0104732F99E0EBF8FF6D2225 /* CompatibleServerConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA091B1CC7699D6D672028D1 /* CompatibleServerConfiguration.swift */; };
 		03AD9C1A7E5FC50AE2FC9BC7 /* ChatGPTKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CE8168D608F4F009178831E /* ChatGPTKeychain.swift */; };
+		08EE596858CC3BE7CE2B3AFA /* ReasoningEffort.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CE5C4815AF473BF685CA194 /* ReasoningEffort.swift */; };
 		0B39853F09632E665A0902B8 /* AnthropicClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D78D48D89F78296E14241E /* AnthropicClient.swift */; };
 		10FB4581D8F42005E1BFC5A2 /* ChatGPTHTTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2509ED73B30A0144598D3F40 /* ChatGPTHTTP.swift */; };
 		157954E7062DFB5F7965AA96 /* ChatGPTKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CE8168D608F4F009178831E /* ChatGPTKeychain.swift */; };
@@ -17,6 +18,7 @@
 		18AF9D9F615B677DEB8FF293 /* ChatGPTCallbackServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3984DE330DA6183BA87FDC26 /* ChatGPTCallbackServer.swift */; };
 		2BCE9FEB24BAE5EEDD046FA8 /* ChatGPTPlatformTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5672976B944C44B3D29415D3 /* ChatGPTPlatformTests.swift */; };
 		2BE7AF9CB50CE7F162348EA2 /* ChatGPTTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B149C077B2423B3031E27BB2 /* ChatGPTTests.swift */; };
+		2C88DAFD25162C78E75ED774 /* ReasoningEffort.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CE5C4815AF473BF685CA194 /* ReasoningEffort.swift */; };
 		2F0DF4F95F9B264D161AF465 /* Instruction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2D64CD6AE489E8A4A99FD4 /* Instruction.swift */; };
 		2F47DDB46DB1784982480A2B /* AnthropicModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FDEAED68C12813EF22A218 /* AnthropicModel.swift */; };
 		3DD4A7AF7ABD2CD1FB5AA764 /* ChatGPTConnectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0553D5555816F0694835FC9C /* ChatGPTConnectionView.swift */; };
@@ -106,6 +108,7 @@
 		2CE8168D608F4F009178831E /* ChatGPTKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTKeychain.swift; sourceTree = "<group>"; };
 		38FDEAED68C12813EF22A218 /* AnthropicModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnthropicModel.swift; sourceTree = "<group>"; };
 		3984DE330DA6183BA87FDC26 /* ChatGPTCallbackServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTCallbackServer.swift; sourceTree = "<group>"; };
+		3CE5C4815AF473BF685CA194 /* ReasoningEffort.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReasoningEffort.swift; sourceTree = "<group>"; };
 		413CCF7B8325B1E1834759CE /* CredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialStore.swift; sourceTree = "<group>"; };
 		5672976B944C44B3D29415D3 /* ChatGPTPlatformTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTPlatformTests.swift; sourceTree = "<group>"; };
 		582B60F108FFF24A3FDDBF34 /* ChatGPTSignInService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTSignInService.swift; sourceTree = "<group>"; };
@@ -191,6 +194,7 @@
 				FA091B1CC7699D6D672028D1 /* CompatibleServerConfiguration.swift */,
 				AB2D64CD6AE489E8A4A99FD4 /* Instruction.swift */,
 				CB88873B68E677824CF7ED99 /* OpenAIClient.swift */,
+				3CE5C4815AF473BF685CA194 /* ReasoningEffort.swift */,
 				EB9BA114B312F6D702FFCA8E /* RewriteConfiguration.swift */,
 				B2B5E5699B7141D04B8DCD5D /* RewriteModel.swift */,
 				7CA5A1685A2BB750C48D3BB8 /* RewritePrompt.swift */,
@@ -364,6 +368,7 @@
 				4A2C0C4951C084A30A44B968 /* CredentialStore.swift in Sources */,
 				2F0DF4F95F9B264D161AF465 /* Instruction.swift in Sources */,
 				A9D2960463C9ABB805A0E56C /* OpenAIClient.swift in Sources */,
+				2C88DAFD25162C78E75ED774 /* ReasoningEffort.swift in Sources */,
 				3F4E4B22A82D364A13B46DE9 /* RewriteConfiguration.swift in Sources */,
 				63C10F828F4913705088D3D1 /* RewriteModel.swift in Sources */,
 				FF25ACD1453948373BC0D238 /* RewritePanel.swift in Sources */,
@@ -398,6 +403,7 @@
 				7FCFF5A88E74A981B85B2FB0 /* DictidyApp.swift in Sources */,
 				8A67F89EDB813988B7DA7F4D /* Instruction.swift in Sources */,
 				C60FDA5F497AD0101B79C6B3 /* OpenAIClient.swift in Sources */,
+				08EE596858CC3BE7CE2B3AFA /* ReasoningEffort.swift in Sources */,
 				46AF4F3E63DC7AA03332E3B2 /* RewriteConfiguration.swift in Sources */,
 				96AEC78D901584C8EE352229 /* RewriteModel.swift in Sources */,
 				53B4664897B36D98872BACB5 /* RewritePanel.swift in Sources */,

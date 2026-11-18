@@ -52,13 +52,14 @@ public struct OpenAIClient {
     }
 
     public func rewrite(text: String, systemPrompt: String, model: String,
-                        maxTokens: Int? = nil) async throws -> String {
+                        maxTokens: Int? = nil, reasoningEffort: ReasoningEffort? = nil) async throws -> String {
         // The budget includes reasoning tokens; incomplete results must never replace source text.
-        let payload: [String: Any] = [
+        var payload: [String: Any] = [
             "model": model, "instructions": systemPrompt,
             "input": [["role": "user", "content": text]],
             "max_output_tokens": maxTokens ?? Self.outputBudget(for: model), "store": false
         ]
+        if let reasoningEffort { payload["reasoning"] = ["effort": reasoningEffort.rawValue] }
         let body = try JSONSerialization.data(withJSONObject: payload)
         let (data, response) = try await send(request("/v1/responses", body: body))
         try Self.validate(response, data)
