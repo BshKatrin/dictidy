@@ -13,6 +13,7 @@ struct RewritePanel: View {
 
     private var configuration: String {
         [settings.provider.rawValue, settings.modelID, settings.basePrompt,
+         settings.compatibleServer?.id.uuidString ?? "",
          settings.selectedInstruction?.systemPrompt ?? "", settings.selectedID?.uuidString ?? "", chatgptRevision].joined(separator: "\n")
     }
 
@@ -61,8 +62,6 @@ struct RewritePanel: View {
                         .accessibilityIdentifier("rewriteButton")
                 }
             }
-            Text("Text is sent to \(settings.provider.displayName) to rewrite.")
-                .font(.caption).foregroundStyle(.secondary)
         }
         .onChange(of: source) { _, _ in invalidate() }
         .onChange(of: configuration) { _, _ in invalidate() }

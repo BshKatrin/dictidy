@@ -11,6 +11,11 @@
 	</dict>
 	<key>SharedKeychainGroup</key>
 	<string>$(AppIdentifierPrefix)com.bshkatrin.dictidy.ios.shared</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>com.apple.developer.translation-ui-provider.network-access</key>
 	<true/>
 </dict>

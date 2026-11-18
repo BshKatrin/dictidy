@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0104732F99E0EBF8FF6D2225 /* CompatibleServerConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA091B1CC7699D6D672028D1 /* CompatibleServerConfiguration.swift */; };
 		03AD9C1A7E5FC50AE2FC9BC7 /* ChatGPTKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CE8168D608F4F009178831E /* ChatGPTKeychain.swift */; };
 		0B39853F09632E665A0902B8 /* AnthropicClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D78D48D89F78296E14241E /* AnthropicClient.swift */; };
 		10FB4581D8F42005E1BFC5A2 /* ChatGPTHTTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2509ED73B30A0144598D3F40 /* ChatGPTHTTP.swift */; };
@@ -21,15 +22,19 @@
 		3DD4A7AF7ABD2CD1FB5AA764 /* ChatGPTConnectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0553D5555816F0694835FC9C /* ChatGPTConnectionView.swift */; };
 		3EA8B38E6DC1CA3C93962C38 /* ChatGPTCallbackServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3984DE330DA6183BA87FDC26 /* ChatGPTCallbackServer.swift */; };
 		3F4E4B22A82D364A13B46DE9 /* RewriteConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB9BA114B312F6D702FFCA8E /* RewriteConfiguration.swift */; };
+		43CA8BB763DB1B6832E48466 /* CompatibleServerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBF84C0F942101D97A9AF0DD /* CompatibleServerClient.swift */; };
 		44D614BFF552873399A8EADB /* ChatGPTClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B036A1BB5E96939BADC0090 /* ChatGPTClient.swift */; };
 		46AF4F3E63DC7AA03332E3B2 /* RewriteConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB9BA114B312F6D702FFCA8E /* RewriteConfiguration.swift */; };
 		4A2C0C4951C084A30A44B968 /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 413CCF7B8325B1E1834759CE /* CredentialStore.swift */; };
 		4DE27A584109B70FCBC7B4A0 /* RewriteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B58D594A0E8B34399A494CF /* RewriteTests.swift */; };
 		4FF9180B8CAAC2B2F909E9C5 /* RewriteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E44E23736E748D3E315F3B7 /* RewriteService.swift */; };
 		53B4664897B36D98872BACB5 /* RewritePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F16240E5CBD591EED86A664 /* RewritePanel.swift */; };
+		5E674B455E55B42B53E3EC49 /* CompatibleServerHTTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFC7CD1C337C0ECE2C000076 /* CompatibleServerHTTP.swift */; };
 		5F156AF55C3B5249D32ECC90 /* RewriteSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EB7F72D7C81FAB1CA21EED2 /* RewriteSession.swift */; };
+		6252CD8936FB0CB2D8331C55 /* CompatibleServerHTTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFC7CD1C337C0ECE2C000076 /* CompatibleServerHTTP.swift */; };
 		63C10F828F4913705088D3D1 /* RewriteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B5E5699B7141D04B8DCD5D /* RewriteModel.swift */; };
 		66593D3E2181AF6445422629 /* RewriteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E44E23736E748D3E315F3B7 /* RewriteService.swift */; };
+		66EE43242E45B8AC7580F9E8 /* CompatibleServerSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFB9A290D9CA843F25F16BF /* CompatibleServerSettings.swift */; };
 		6ABCC9FD7A15EDDB3DAE43EF /* RewriteSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EB7F72D7C81FAB1CA21EED2 /* RewriteSession.swift */; };
 		6DB8378D1E667F742FCB78A0 /* ChatGPTOAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E0AFD21189795693BE8B44B /* ChatGPTOAuth.swift */; };
 		6E5DD34CA319B04D3D479158 /* TranslationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FFF51FDD4276BACD2302C27 /* TranslationProvider.swift */; };
@@ -42,6 +47,7 @@
 		7FCFF5A88E74A981B85B2FB0 /* DictidyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D41991A5321800E3F12295C /* DictidyApp.swift */; };
 		8337B24FB9EA3506F86EADA9 /* VaultLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E705EB9A8B449A5AD139D4 /* VaultLock.swift */; };
 		8A67F89EDB813988B7DA7F4D /* Instruction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2D64CD6AE489E8A4A99FD4 /* Instruction.swift */; };
+		8F362C1B5E87562334810AB0 /* CompatibleServerConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA091B1CC7699D6D672028D1 /* CompatibleServerConfiguration.swift */; };
 		90E1F9561A85232E5398198A /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D890BAF26A87087D923E4021 /* SettingsStore.swift */; };
 		95D846F427D81FE7AB6F2468 /* AnthropicModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FDEAED68C12813EF22A218 /* AnthropicModel.swift */; };
 		96AEC78D901584C8EE352229 /* RewriteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B5E5699B7141D04B8DCD5D /* RewriteModel.swift */; };
@@ -52,6 +58,7 @@
 		C60FDA5F497AD0101B79C6B3 /* OpenAIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB88873B68E677824CF7ED99 /* OpenAIClient.swift */; };
 		C94B712977013430BF44C522 /* ChatGPTClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B036A1BB5E96939BADC0090 /* ChatGPTClient.swift */; };
 		DDC6F01E023CCBAC2064E446 /* RewritePrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA5A1685A2BB750C48D3BB8 /* RewritePrompt.swift */; };
+		F2426E8F7A13938EE6F9FC2F /* CompatibleServerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBF84C0F942101D97A9AF0DD /* CompatibleServerClient.swift */; };
 		F31D3E6AD66009D00BEE9357 /* RewritePrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA5A1685A2BB750C48D3BB8 /* RewritePrompt.swift */; };
 		F8158D6D63E5F64FD11EDC35 /* ChatGPTSignInService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 582B60F108FFF24A3FDDBF34 /* ChatGPTSignInService.swift */; };
 		F98ED035F0398D36BAA8F1B6 /* ChatGPTHTTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2509ED73B30A0144598D3F40 /* ChatGPTHTTP.swift */; };
@@ -122,11 +129,15 @@
 		B2B5E5699B7141D04B8DCD5D /* RewriteModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteModel.swift; sourceTree = "<group>"; };
 		B8D4E1F71934EA6781286D0F /* Extension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Extension.entitlements; sourceTree = "<group>"; };
 		C19AF620650DBD19D49AB635 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		CAFB9A290D9CA843F25F16BF /* CompatibleServerSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibleServerSettings.swift; sourceTree = "<group>"; };
 		CB88873B68E677824CF7ED99 /* OpenAIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIClient.swift; sourceTree = "<group>"; };
 		D03DBA827FF4C061407C4EBF /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
 		D890BAF26A87087D923E4021 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
 		DAC9AD5E131F04727292E9F2 /* RewriteProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteProvider.swift; sourceTree = "<group>"; };
 		EB9BA114B312F6D702FFCA8E /* RewriteConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteConfiguration.swift; sourceTree = "<group>"; };
+		FA091B1CC7699D6D672028D1 /* CompatibleServerConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibleServerConfiguration.swift; sourceTree = "<group>"; };
+		FBF84C0F942101D97A9AF0DD /* CompatibleServerClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibleServerClient.swift; sourceTree = "<group>"; };
+		FFC7CD1C337C0ECE2C000076 /* CompatibleServerHTTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibleServerHTTP.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -148,6 +159,7 @@
 				2509ED73B30A0144598D3F40 /* ChatGPTHTTP.swift */,
 				2CE8168D608F4F009178831E /* ChatGPTKeychain.swift */,
 				582B60F108FFF24A3FDDBF34 /* ChatGPTSignInService.swift */,
+				FFC7CD1C337C0ECE2C000076 /* CompatibleServerHTTP.swift */,
 				413CCF7B8325B1E1834759CE /* CredentialStore.swift */,
 				8F16240E5CBD591EED86A664 /* RewritePanel.swift */,
 				5E44E23736E748D3E315F3B7 /* RewriteService.swift */,
@@ -175,6 +187,8 @@
 				38FDEAED68C12813EF22A218 /* AnthropicModel.swift */,
 				6B036A1BB5E96939BADC0090 /* ChatGPTClient.swift */,
 				6E0AFD21189795693BE8B44B /* ChatGPTOAuth.swift */,
+				FBF84C0F942101D97A9AF0DD /* CompatibleServerClient.swift */,
+				FA091B1CC7699D6D672028D1 /* CompatibleServerConfiguration.swift */,
 				AB2D64CD6AE489E8A4A99FD4 /* Instruction.swift */,
 				CB88873B68E677824CF7ED99 /* OpenAIClient.swift */,
 				EB9BA114B312F6D702FFCA8E /* RewriteConfiguration.swift */,
@@ -202,6 +216,7 @@
 				6C19CE7A2A3FA2220540AF73 /* App.entitlements */,
 				941B225FD638473B6EC59BA6 /* Assets.xcassets */,
 				0553D5555816F0694835FC9C /* ChatGPTConnectionView.swift */,
+				CAFB9A290D9CA843F25F16BF /* CompatibleServerSettings.swift */,
 				9D41991A5321800E3F12295C /* DictidyApp.swift */,
 				C19AF620650DBD19D49AB635 /* Info.plist */,
 				727604BD0F65C2976E66B3A4 /* SettingsView.swift */,
@@ -343,6 +358,9 @@
 				03AD9C1A7E5FC50AE2FC9BC7 /* ChatGPTKeychain.swift in Sources */,
 				6DB8378D1E667F742FCB78A0 /* ChatGPTOAuth.swift in Sources */,
 				F8158D6D63E5F64FD11EDC35 /* ChatGPTSignInService.swift in Sources */,
+				F2426E8F7A13938EE6F9FC2F /* CompatibleServerClient.swift in Sources */,
+				8F362C1B5E87562334810AB0 /* CompatibleServerConfiguration.swift in Sources */,
+				5E674B455E55B42B53E3EC49 /* CompatibleServerHTTP.swift in Sources */,
 				4A2C0C4951C084A30A44B968 /* CredentialStore.swift in Sources */,
 				2F0DF4F95F9B264D161AF465 /* Instruction.swift in Sources */,
 				A9D2960463C9ABB805A0E56C /* OpenAIClient.swift in Sources */,
@@ -372,6 +390,10 @@
 				157954E7062DFB5F7965AA96 /* ChatGPTKeychain.swift in Sources */,
 				70392CC863F271809D2DD621 /* ChatGPTOAuth.swift in Sources */,
 				7A82A0ADFC29FF4C8978475A /* ChatGPTSignInService.swift in Sources */,
+				43CA8BB763DB1B6832E48466 /* CompatibleServerClient.swift in Sources */,
+				0104732F99E0EBF8FF6D2225 /* CompatibleServerConfiguration.swift in Sources */,
+				6252CD8936FB0CB2D8331C55 /* CompatibleServerHTTP.swift in Sources */,
+				66EE43242E45B8AC7580F9E8 /* CompatibleServerSettings.swift in Sources */,
 				700F6ED0E220383AC3432694 /* CredentialStore.swift in Sources */,
 				7FCFF5A88E74A981B85B2FB0 /* DictidyApp.swift in Sources */,
 				8A67F89EDB813988B7DA7F4D /* Instruction.swift in Sources */,

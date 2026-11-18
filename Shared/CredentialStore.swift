@@ -10,6 +10,26 @@ enum CredentialStore {
         }
     }
 
+    private struct ServerCredential: Codable {
+        let serverID: UUID
+        let token: String
+    }
+
+    static func loadCompatibleToken(for server: CompatibleServerConfiguration) throws -> String {
+        let value = try load(.compatible)
+        guard !value.isEmpty else { return "" }
+        let credential = try JSONDecoder().decode(ServerCredential.self, from: Data(value.utf8))
+        return credential.serverID == server.id ? credential.token : ""
+    }
+
+    static func saveCompatibleToken(_ token: String, for server: CompatibleServerConfiguration) throws {
+        let token = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !token.isEmpty else { return try save("", provider: .compatible) }
+        let credential = ServerCredential(serverID: server.id, token: token)
+        let encoded = try JSONEncoder().encode(credential)
+        try save(String(decoding: encoded, as: UTF8.self), provider: .compatible)
+    }
+
     private static func query(_ provider: RewriteProvider) -> [String: Any] {
         var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,

@@ -62,7 +62,7 @@ private struct RewriteHelpView: View {
     var body: some View {
         NavigationStack {
             List {
-                Text("1. In Dictidy Settings, connect your ChatGPT plan or add an API key, then choose a model.")
+                Text("1. In Dictidy Settings, set up a rewrite provider and choose a model.")
                 Text("2. In iPhone Settings → Apps → Default Apps → Translation, choose Dictidy.")
                 Text("3. Select text in an app, then tap Translate → Rewrite → Replace selection.")
             }

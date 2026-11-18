@@ -13,6 +13,7 @@ final class SettingsStore {
             persist()
         }
     }
+    private(set) var compatibleServer: CompatibleServerConfiguration?
     var modelID: String { didSet { persist() } }
     var basePrompt: String { didSet { persist() } }
     var instructions: [Instruction] { didSet { persist() } }
@@ -23,6 +24,9 @@ final class SettingsStore {
         self.defaults = defaults
         provider = RewriteProvider(rawValue: defaults.string(forKey: "provider") ?? "") ?? .anthropic
         modelID = defaults.string(forKey: "model") ?? ""
+        compatibleServer = defaults.data(forKey: "compatibleServer").flatMap {
+            try? JSONDecoder().decode(CompatibleServerConfiguration.self, from: $0)
+        }
         basePrompt = defaults.string(forKey: "basePrompt") ?? Instruction.baseSystemPromptDefault
         let savedInstructions = defaults.data(forKey: "instructions").flatMap {
             try? JSONDecoder().decode([Instruction].self, from: $0)
@@ -33,6 +37,24 @@ final class SettingsStore {
     }
 
     var selectedInstruction: Instruction? { instructions.first { $0.id == selectedID } ?? instructions.first }
+
+    func saveCompatibleServer(address: String, token: String) throws {
+        let candidate = try CompatibleServerConfiguration(address: address)
+        let previous = compatibleServer
+        let server: CompatibleServerConfiguration
+        if let previous, previous.baseURL == candidate.baseURL {
+            server = previous
+        } else {
+            server = candidate
+        }
+        let data = try JSONEncoder().encode(server)
+        try CredentialStore.saveCompatibleToken(token, for: server)
+        if server != previous {
+            modelID = ""
+        }
+        defaults.set(data, forKey: "compatibleServer")
+        compatibleServer = server
+    }
 
     private func persist() {
         defaults.set(provider.rawValue, forKey: "provider")

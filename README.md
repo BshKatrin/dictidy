@@ -11,9 +11,14 @@ Choose **Auto Clean** to tidy dictated speech or **Rewrite** for a polished, nat
 Installing the Translate integration on your own iPhone requires an Apple Developer Program team;
 Apple’s free Personal Team cannot provision its Default Translation App capability. App Store publication is not required.
 
-Requires iOS 18.4 or later. Open Dictidy, connect your ChatGPT subscription or add an Anthropic or OpenAI API key in Settings, and choose a model. Then choose Dictidy in **Settings → Apps → Default Apps → Translation**. Tap **Help** in Dictidy to see these steps again.
+Requires iOS 18.4 or later. Open Dictidy, choose a rewrite provider and model in Settings. Then choose Dictidy in **Settings → Apps → Default Apps → Translation**. Tap **Help** in Dictidy to see these steps again.
 
 Select text in an editable field and tap **Translate** in the selection menu. Review the rewrite and tap **Replace selection**. In read-only text, you can review and copy the result instead. Availability depends on the source app supporting the system text-selection menu.
+
+For a self-hosted model, pick **Local / custom server** and enter its OpenAI-compatible API base URL
+(for example, `http://192.168.1.10:11434/v1`). Save the server with an optional bearer token, then
+tap **Load models** or enter the model ID. For a server on your local network, use **Load models**
+from Dictidy and allow Local Network access if iOS asks. Use an address your iPhone can reach.
 
 Text is sent when you tap Rewrite, or when the sheet opens if you enable automatic rewriting.
 ChatGPT connections use your eligible subscription’s sharing allowance. API-key connections are billed by the provider. Credentials are stored in the iPhone Keychain. Dictidy does not keep a rewrite history or run its own server.

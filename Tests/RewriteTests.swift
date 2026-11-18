@@ -40,6 +40,54 @@ final class RewriteTests: XCTestCase {
         XCTAssertEqual(result, "Clean text.")
     }
 
+    func testCompatibleServerDiscoveryAndRewrite() async throws {
+        let server = try CompatibleServerConfiguration(address: " http://192.168.1.10:11434/ ")
+        let client = CompatibleServerClient(configuration: server, token: "server-token") { request in
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer server-token")
+            let url = try XCTUnwrap(request.url)
+            XCTAssertEqual(url.host, "192.168.1.10")
+            let json: String
+            if request.httpMethod == "GET" {
+                XCTAssertEqual(url.path, "/v1/models")
+                json = #"{"data":[{"id":"local/model.gguf"},{"id":"local/model.gguf"}]}"#
+            } else {
+                XCTAssertEqual(url.path, "/v1/chat/completions")
+                let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(request.httpBody)) as? [String: Any])
+                XCTAssertEqual(body["model"] as? String, "local/model.gguf")
+                XCTAssertEqual(body["messages"] as? [[String: String]], [
+                    ["role": "system", "content": "Keep my voice."],
+                    ["role": "user", "content": "Could we meet tomorrow?"]
+                ])
+                json = #"{"choices":[{"message":{"role":"assistant","content":"Can we meet tomorrow?"},"finish_reason":"stop"}]}"#
+            }
+            return (Data(json.utf8), HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+
+        let modelIDs = try await client.listModelIDs()
+        XCTAssertEqual(modelIDs, ["local/model.gguf"])
+        let text = try await client.rewrite(text: "Could we meet tomorrow?", systemPrompt: "Keep my voice.",
+                                          model: "local/model.gguf")
+        XCTAssertEqual(text, "Can we meet tomorrow?")
+    }
+
+    func testCompatibleServerRejectsCredentialsInURLAndTruncatedOutput() async throws {
+        XCTAssertThrowsError(try CompatibleServerConfiguration(address: "https://user:secret@localhost/v1"))
+        let server = try CompatibleServerConfiguration(address: "http://127.0.0.1:8080/proxy/v1/")
+        let client = CompatibleServerClient(configuration: server) { request in
+            let url = try XCTUnwrap(request.url)
+            XCTAssertEqual(url.path, "/proxy/v1/chat/completions")
+            XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+            let json = #"{"choices":[{"message":{"role":"assistant","content":"Partial"},"finish_reason":"length"}]}"#
+            return (Data(json.utf8), HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+        do {
+            _ = try await client.rewrite(text: "Original", systemPrompt: "Rewrite", model: "local")
+            XCTFail("Truncated output must not be returned")
+        } catch let error as CompatibleServerError {
+            XCTAssertEqual(error, .incompleteResponse("length"))
+        }
+    }
+
     func testAnthropicRejectsTruncatedResponse() throws {
         let partial = Data(#"{"stop_reason":"max_tokens","content":[{"type":"text","text":"A partial sentence"}]}"#.utf8)
         XCTAssertThrowsError(try AnthropicClient.parseRewriteText(partial))

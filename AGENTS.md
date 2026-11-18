@@ -37,6 +37,11 @@ provider behavior consistent. No dictation, microphone permissions, clipboard mo
 - ChatGPT catalog is discovered using the subscription credential, distinct from API catalogs.
   Streaming deltas never become replaceable: require successful completion. Retry 401 only once;
   preserve usage-limit errors and never fall back to separately billed API access.
+- Local / custom server ports the Mac experimental client from e9626af3733b715f0bdddb7db3b90da3fd55beb6.
+  Store the validated base URL in shared preferences and the optional server-bound bearer token in
+  Keychain. Changing the base URL clears the model selection. Never attach cloud provider credentials
+  or follow HTTP redirects. Use the containing app's Load models action to establish local network
+  access before using the extension. ATS allows local networking in both targets.
 - Keep Safari visible during sign-in. Cancel dismisses it and closes the callback listener. Actual
   live subscription acceptance requires the user to sign in and enable plan sharing. No secret login
   information belongs in chat, logs or the repository.
@@ -111,3 +116,10 @@ register/enable the App Group for both bundle IDs, and regenerate development pr
 Open Dictidy.xcodeproj (Package.swift is only the core test package), select the Dictidy scheme and
 connected iPhone, and use Product → Run (Cmd-R) to build, install and launch. Product → Build (Cmd-B)
 only builds the product; it does not install it.
+
+## Local server verification (2026-11-18)
+
+On the iPhone 17 simulator, a temporary loopback server exposed `/v1/models` and
+`/v1/chat/completions`. Dictidy discovered the model, rewrote text in the scratchpad and the
+Translate sheet, and replaced selected text with the response. The server returned a fixed test
+response. Local Network permission on a physical iPhone still needs device verification.

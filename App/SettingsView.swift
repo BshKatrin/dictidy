@@ -14,6 +14,8 @@ struct SettingsView: View {
                 }
                 if settings.provider == .chatgpt {
                     ChatGPTConnectionView(settings: settings)
+                } else if settings.provider == .compatible {
+                    CompatibleServerSettings(settings: settings)
                 } else {
                     SecureField("API key", text: $key)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -79,7 +81,7 @@ struct SettingsView: View {
             keyLoaded = false
             key = ""
             message = nil
-            guard settings.provider != .chatgpt else { return }
+            guard RewriteProvider.apiKeyProviders.contains(settings.provider) else { return }
             do {
                 key = try CredentialStore.load(settings.provider)
                 keyLoaded = true
