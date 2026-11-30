@@ -56,10 +56,12 @@
 		A02557BDDDD2D94C097216C5 /* RewriteProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC9AD5E131F04727292E9F2 /* RewriteProvider.swift */; };
 		A9D2960463C9ABB805A0E56C /* OpenAIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB88873B68E677824CF7ED99 /* OpenAIClient.swift */; };
 		B408618FDC51C68CE16D5A9A /* AnthropicClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D78D48D89F78296E14241E /* AnthropicClient.swift */; };
+		B4D0043312170B9F39D9EC25 /* WordDiff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603FC1A28F87FCC16AC3BE36 /* WordDiff.swift */; };
 		BAE0B0BF6361793F39554F5B /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D03DBA827FF4C061407C4EBF /* SettingsTests.swift */; };
 		C60FDA5F497AD0101B79C6B3 /* OpenAIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB88873B68E677824CF7ED99 /* OpenAIClient.swift */; };
 		C94B712977013430BF44C522 /* ChatGPTClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B036A1BB5E96939BADC0090 /* ChatGPTClient.swift */; };
 		DDC6F01E023CCBAC2064E446 /* RewritePrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA5A1685A2BB750C48D3BB8 /* RewritePrompt.swift */; };
+		E6F978C556C59F99C394BC70 /* WordDiff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603FC1A28F87FCC16AC3BE36 /* WordDiff.swift */; };
 		F2426E8F7A13938EE6F9FC2F /* CompatibleServerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBF84C0F942101D97A9AF0DD /* CompatibleServerClient.swift */; };
 		F31D3E6AD66009D00BEE9357 /* RewritePrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA5A1685A2BB750C48D3BB8 /* RewritePrompt.swift */; };
 		F8158D6D63E5F64FD11EDC35 /* ChatGPTSignInService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 582B60F108FFF24A3FDDBF34 /* ChatGPTSignInService.swift */; };
@@ -113,6 +115,7 @@
 		5672976B944C44B3D29415D3 /* ChatGPTPlatformTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTPlatformTests.swift; sourceTree = "<group>"; };
 		582B60F108FFF24A3FDDBF34 /* ChatGPTSignInService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTSignInService.swift; sourceTree = "<group>"; };
 		5E44E23736E748D3E315F3B7 /* RewriteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteService.swift; sourceTree = "<group>"; };
+		603FC1A28F87FCC16AC3BE36 /* WordDiff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordDiff.swift; sourceTree = "<group>"; };
 		6B036A1BB5E96939BADC0090 /* ChatGPTClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTClient.swift; sourceTree = "<group>"; };
 		6B58D594A0E8B34399A494CF /* RewriteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteTests.swift; sourceTree = "<group>"; };
 		6C19CE7A2A3FA2220540AF73 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
@@ -200,6 +203,7 @@
 				7CA5A1685A2BB750C48D3BB8 /* RewritePrompt.swift */,
 				DAC9AD5E131F04727292E9F2 /* RewriteProvider.swift */,
 				0EB7F72D7C81FAB1CA21EED2 /* RewriteSession.swift */,
+				603FC1A28F87FCC16AC3BE36 /* WordDiff.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -379,6 +383,7 @@
 				1739DD900CE68809659E1C6F /* SettingsStore.swift in Sources */,
 				6E5DD34CA319B04D3D479158 /* TranslationProvider.swift in Sources */,
 				7A4B7B48FE9CD20DB11535C9 /* VaultLock.swift in Sources */,
+				B4D0043312170B9F39D9EC25 /* WordDiff.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -414,6 +419,7 @@
 				90E1F9561A85232E5398198A /* SettingsStore.swift in Sources */,
 				76689D101DF9E0EEB5B35652 /* SettingsView.swift in Sources */,
 				8337B24FB9EA3506F86EADA9 /* VaultLock.swift in Sources */,
+				E6F978C556C59F99C394BC70 /* WordDiff.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

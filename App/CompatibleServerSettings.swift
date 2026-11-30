@@ -84,6 +84,9 @@ struct CompatibleServerSettings: View {
             }
             let discovered = try await client.listModelIDs()
             guard settings.provider == .compatible, isSavedAddress, settings.compatibleServer == server else { return }
+            settings.recordModels(discovered.map {
+                RewriteModel(provider: .compatible, modelID: $0, displayName: $0, connectionID: server.id.uuidString)
+            }, provider: .compatible)
             models = discovered
             if discovered.isEmpty { message = "No models found. Enter a model ID manually." }
         } catch {

@@ -19,6 +19,22 @@ public struct RewriteModel: Identifiable, Codable, Equatable, Sendable {
         self.connectionID = connectionID
     }
 
+    /// Decode a provider-qualified selection without splitting colons inside model IDs.
+    public init?(selectionID: String) {
+        guard let separator = selectionID.firstIndex(of: ":"),
+              let provider = RewriteProvider(rawValue: String(selectionID[..<separator])) else { return nil }
+        var remainder = String(selectionID[selectionID.index(after: separator)...])
+        var connection: String?
+        if provider == .chatgpt || provider == .compatible {
+            guard let separator = remainder.firstIndex(of: ":") else { return nil }
+            connection = String(remainder[..<separator])
+            remainder = String(remainder[remainder.index(after: separator)...])
+            guard connection?.isEmpty == false else { return nil }
+        }
+        guard !remainder.isEmpty else { return nil }
+        self.init(provider: provider, modelID: remainder, displayName: remainder, connectionID: connection)
+    }
+
     public static func migratedSelection(saved: String?, legacyAnthropicID: String?) -> String {
         if let saved { return saved }
         guard let legacyAnthropicID, !legacyAnthropicID.isEmpty else { return "" }

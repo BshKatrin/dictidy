@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import TranslationUIProvider
 
 struct RewritePanel: View {
@@ -15,7 +16,7 @@ struct RewritePanel: View {
         [settings.provider.rawValue, settings.modelID, settings.basePrompt,
          settings.reasoningEffort?.rawValue ?? "",
          settings.compatibleServer?.id.uuidString ?? "",
-         settings.selectedInstruction?.systemPrompt ?? "", settings.selectedID?.uuidString ?? "", chatgptRevision].joined(separator: "\n")
+         settings.selectedInstruction?.systemPrompt ?? "", settings.selectedInstruction?.modelOverrideID ?? "", settings.selectedID?.uuidString ?? "", chatgptRevision].joined(separator: "\n")
     }
 
     var body: some View {
@@ -37,6 +38,10 @@ struct RewritePanel: View {
                 GroupBox("Rewritten") {
                     Text(session.output).frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
                 }
+                DisclosureGroup("Compare changes") {
+                    RewriteComparison(source: source, output: session.output)
+                }
+                Button("Copy result", systemImage: "doc.on.doc") { UIPasteboard.general.string = session.output }
                 if allowsReplacement, let replace {
                     Button("Replace selection") { replace(session.output) }
                         .buttonStyle(.borderedProminent)
@@ -107,5 +112,36 @@ struct TranslationPanel: View {
                          autoRunOnOpen: true, settings: settings)
                 .padding()
         }
+    }
+}
+
+private struct RewriteComparison: View {
+    let source: String
+    let output: String
+
+    private func attributed(_ tokens: [DiffToken], original: Bool) -> AttributedString {
+        var result = AttributedString()
+        for token in tokens where original ? token.kind != .inserted : token.kind != .deleted {
+            var run = AttributedString(token.text)
+            if token.kind == .deleted {
+                run.foregroundColor = .red
+                run.strikethroughStyle = .single
+            } else if token.kind == .inserted {
+                run.foregroundColor = .green
+                run.underlineStyle = .single
+            }
+            result.append(run)
+        }
+        return result
+    }
+
+    var body: some View {
+        let tokens = WordDiff.diff(before: source, after: output)
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Original").font(.caption)
+            Text(attributed(tokens, original: true)).textSelection(.enabled)
+            Text("Rewritten").font(.caption)
+            Text(attributed(tokens, original: false)).textSelection(.enabled)
+        }.frame(maxWidth: .infinity, alignment: .leading)
     }
 }

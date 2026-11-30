@@ -4,7 +4,13 @@ Turn rough thoughts into clear writing, wherever you write.
 
 Dictidy brings the rewrite experience from the Mac to iPhone. Select text in an app, choose **Translate**, pick a writing style, then replace the selection with your improved text. No copy-and-paste round trip.
 
-Choose **Auto Clean** to tidy dictated speech or **Rewrite** for a polished, natural message. You can also create your own styles.
+Choose **Auto Clean** to tidy dictated speech or **Rewrite** for a polished, natural message. You can also create your own styles. Duplicate a style to make a variation, or use **Edit** in Settings
+to reorder and delete styles. Each style can use the default model or a model of its own, including
+one from another provider. Use **Load models** in provider settings to populate those choices.
+Shared rewrite rules apply to every style and can be reset to their defaults.
+
+After a rewrite, **Compare changes** highlights removed and added words without saving a history.
+Use **Copy result** to copy the finished text.
 
 ## Get started
 

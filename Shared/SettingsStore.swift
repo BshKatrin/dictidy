@@ -19,6 +19,7 @@ final class SettingsStore {
     var basePrompt: String { didSet { persist() } }
     var instructions: [Instruction] { didSet { persist() } }
     var selectedID: UUID? { didSet { persist() } }
+    private(set) var discoveredModels: [RewriteModel]
     var autoRewrite: Bool { didSet { persist() } }
 
     init(defaults: UserDefaults = UserDefaults(suiteName: group)!) {
@@ -28,14 +29,20 @@ final class SettingsStore {
         compatibleServer = defaults.data(forKey: "compatibleServer").flatMap {
             try? JSONDecoder().decode(CompatibleServerConfiguration.self, from: $0)
         }
+        discoveredModels = defaults.data(forKey: "discoveredModels").flatMap {
+            try? JSONDecoder().decode([RewriteModel].self, from: $0)
+        } ?? []
         reasoningEfforts = defaults.dictionary(forKey: "reasoningEfforts") as? [String: String] ?? [:]
-        basePrompt = defaults.string(forKey: "basePrompt") ?? Instruction.baseSystemPromptDefault
+        basePrompt = Instruction.migratedBaseSystemPrompt(defaults.string(forKey: "basePrompt"))
         let savedInstructions = defaults.data(forKey: "instructions").flatMap {
             try? JSONDecoder().decode([Instruction].self, from: $0)
         } ?? Instruction.defaults
-        instructions = savedInstructions
+        instructions = defaults.integer(forKey: "instructionsRevision") < Instruction.defaultsRevision
+            ? Instruction.migratedDefaults(savedInstructions) : savedInstructions
         selectedID = defaults.string(forKey: "selectedID").flatMap(UUID.init(uuidString:)) ?? savedInstructions.first?.id
         autoRewrite = defaults.bool(forKey: "autoRewrite")
+        persist()
+        defaults.set(Instruction.defaultsRevision, forKey: "instructionsRevision")
     }
 
     var reasoningEffortOptions: [ReasoningEffort] {
@@ -52,6 +59,63 @@ final class SettingsStore {
             reasoningEfforts[reasoningKey] = newValue?.rawValue
             defaults.set(reasoningEfforts, forKey: "reasoningEfforts")
         }
+    }
+
+    func reasoningEffort(provider: RewriteProvider, model: String) -> ReasoningEffort? {
+        guard let raw = reasoningEfforts[provider.rawValue + ":" + model],
+              let effort = ReasoningEffort(rawValue: raw),
+              ReasoningEffort.options(provider: provider, model: model).contains(effort) else { return nil }
+        return effort
+    }
+
+    /// Choices include each provider's manually configured model; credentials are read only on use.
+    var styleModels: [RewriteModel] {
+        let configured: [RewriteModel] = RewriteProvider.allCases.compactMap { provider in
+            let id = provider == self.provider ? modelID : defaults.string(forKey: "model." + provider.rawValue) ?? ""
+            guard !id.isEmpty else { return nil }
+            let connection: String?
+            switch provider {
+            case .chatgpt: connection = defaults.string(forKey: "chatgpt.selectedAccount")
+            case .compatible: connection = compatibleServer?.id.uuidString
+            default: connection = nil
+            }
+            if (provider == .chatgpt || provider == .compatible), connection == nil { return nil }
+            return RewriteModel(provider: provider, modelID: id, displayName: id, connectionID: connection)
+        }
+        let catalog = discoveredModels.filter { model in
+            switch model.provider {
+            case .chatgpt: return model.connectionID == defaults.string(forKey: "chatgpt.selectedAccount")
+            case .compatible: return model.connectionID == compatibleServer?.id.uuidString
+            default: return true
+            }
+        }
+        return catalog + configured.filter { model in !catalog.contains { $0.id == model.id } }
+    }
+
+    func recordModels(_ models: [RewriteModel], provider: RewriteProvider) {
+        discoveredModels.removeAll { $0.provider == provider }
+        discoveredModels.append(contentsOf: models)
+        defaults.set(try? JSONEncoder().encode(discoveredModels), forKey: "discoveredModels")
+    }
+
+    func resolvedModel(for style: Instruction) throws -> RewriteModel {
+        if let override = style.modelOverrideID {
+            guard let model = RewriteModel(selectionID: override) else {
+                throw RewriteFailure.modelUnavailable(override)
+            }
+            if model.provider == .chatgpt,
+               model.connectionID != defaults.string(forKey: "chatgpt.selectedAccount") {
+                throw RewriteFailure.modelUnavailable(override)
+            }
+            if model.provider == .compatible, model.connectionID != compatibleServer?.id.uuidString {
+                throw RewriteFailure.modelUnavailable(override)
+            }
+            return model
+        }
+        guard let model = styleModels.first(where: { $0.provider == provider && $0.modelID == modelID }) else {
+            throw RewriteFailure.setup
+        }
+        return model
     }
 
     private var reasoningKey: String {

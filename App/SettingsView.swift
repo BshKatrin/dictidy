@@ -5,6 +5,8 @@ struct SettingsView: View {
     @State private var key = ""
     @State private var message: String?
     @State private var keyLoaded = false
+    @State private var models: [RewriteModel] = []
+    @State private var loadingModels = false
 
     var body: some View {
         Form {
@@ -28,6 +30,17 @@ struct SettingsView: View {
                     }.disabled(!keyLoaded)
                     TextField("Model ID from your provider", text: $settings.modelID)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    if !models.isEmpty {
+                        Menu("Choose model") {
+                            ForEach(models) { model in
+                                Button(model.displayName) { settings.modelID = model.modelID }
+                            }
+                        }
+                    }
+                    Button(loadingModels ? "Loading models…" : "Load models") {
+                        Task { await loadModels() }
+                    }.disabled(!keyLoaded || loadingModels)
+                    if let url = settings.provider.keyURL { Link("Get API key", destination: url) }
                     Text("Use a text model available in your API account. API usage is billed separately from ChatGPT subscriptions.")
                         .font(.caption)
                 }
@@ -51,9 +64,21 @@ struct SettingsView: View {
                     NavigationLink {
                         Form {
                             TextField("Name", text: $style.name)
+                            Picker("Model", selection: $style.modelOverrideID) {
+                                Text("Use default").tag(nil as String?)
+                                if let id = style.modelOverrideID, !settings.styleModels.contains(where: { $0.id == id }) {
+                                    Text(id).tag(Optional(id))
+                                }
+                                ForEach(settings.styleModels) { model in
+                                    Text(model.label).tag(Optional(model.id))
+                                }
+                            }
+                            Text("Uses this model and connection. Load models in Rewrite provider to see more choices. An unavailable connection produces an error; it never falls back to another provider.")
+                                .font(.caption)
                             TextEditor(text: $style.systemPrompt).frame(minHeight: 260)
                                 .accessibilityLabel("Style instructions")
                             Button("Use as default") { settings.selectedID = style.id }
+                            Button("Duplicate style") { settings.instructions.append(style.duplicated()) }
                         }.navigationTitle("Edit style")
                     } label: {
                         HStack {
@@ -63,6 +88,7 @@ struct SettingsView: View {
                         }
                     }
                 }
+                .onMove { settings.instructions.move(fromOffsets: $0, toOffset: $1) }
                 .onDelete { offsets in
                     settings.instructions.remove(atOffsets: offsets)
                     if !settings.instructions.contains(where: { $0.id == settings.selectedID }) {
@@ -73,7 +99,12 @@ struct SettingsView: View {
                     settings.instructions.append(Instruction(name: "New style", systemPrompt: "Improve clarity while preserving meaning."))
                 }
                 NavigationLink("Shared rewrite rules") {
-                    TextEditor(text: $settings.basePrompt).padding().navigationTitle("Shared rules")
+                    Form {
+                        TextEditor(text: $settings.basePrompt).frame(minHeight: 300)
+                            .accessibilityLabel("Shared rewrite rules")
+                        Button("Reset to default") { settings.basePrompt = Instruction.baseSystemPromptDefault }
+                            .disabled(settings.basePrompt == Instruction.baseSystemPromptDefault)
+                    }.navigationTitle("Shared rules")
                 }
             }
             #if DEBUG && targetEnvironment(simulator)
@@ -85,7 +116,10 @@ struct SettingsView: View {
             #endif
         }
         .navigationTitle("Settings")
+        .toolbar { EditButton() }
+        .buttonStyle(.borderless)
         .task(id: settings.provider) {
+            models = []
             keyLoaded = false
             key = ""
             message = nil
@@ -96,6 +130,34 @@ struct SettingsView: View {
             } catch { message = error.localizedDescription }
         }
     }
+
+    @MainActor private func loadModels() async {
+        let provider = settings.provider
+        loadingModels = true
+        message = nil
+        defer { loadingModels = false }
+        do {
+            let savedKey = try CredentialStore.load(provider)
+            guard !savedKey.isEmpty else { throw RewriteFailure.setup }
+            let discovered: [RewriteModel]
+            switch provider {
+            case .anthropic:
+                discovered = try await AnthropicClient(apiKey: savedKey).listModels().sortedByDisplayName().map {
+                    RewriteModel(provider: .anthropic, modelID: $0.id, displayName: $0.displayName)
+                }
+            case .openai:
+                discovered = try await OpenAIClient(apiKey: savedKey).listModels()
+            default: return
+            }
+            guard settings.provider == provider else { return }
+            settings.recordModels(discovered, provider: provider)
+            models = discovered
+            message = discovered.isEmpty ? "No models found. Enter a model ID manually." : nil
+        } catch {
+            if settings.provider == provider { message = error.localizedDescription }
+        }
+    }
+
 }
 
 #if DEBUG && targetEnvironment(simulator)

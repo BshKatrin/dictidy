@@ -61,10 +61,13 @@ struct ChatGPTConnectionView: View {
         error = nil
         defer { loading = false }
         do {
-            models = try await service.authorized(accountID: account) { token in
+            let discovered = try await service.authorized(accountID: account) { token in
                 try await ChatGPTClient(accessToken: token, connectionID: account,
                                         transport: { try await ChatGPTHTTP.session.data(for: $0) }).listModels()
             }
+            guard service.selectedAccountID == account else { return }
+            models = discovered
+            settings.recordModels(discovered, provider: .chatgpt)
         } catch { self.error = error.localizedDescription }
     }
 }

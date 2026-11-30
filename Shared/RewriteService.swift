@@ -2,8 +2,11 @@ import Foundation
 
 enum RewriteFailure: LocalizedError {
     case setup, emptySource, tooLong
+    case modelUnavailable(String)
     var errorDescription: String? {
         switch self {
+        case .modelUnavailable(let id):
+            return "The style’s model (\(id)) is unavailable. Open Dictidy → Settings, reconnect its account or server, or edit the style’s Model and choose Use default."
         case .setup: return "Open Dictidy → Settings, configure a provider and model, and choose a writing style."
         case .emptySource: return "Select or enter some text first."
         case .tooLong: return "Please select a shorter passage (up to 30,000 characters)."
@@ -25,11 +28,12 @@ struct RewriteRequest {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw RewriteFailure.emptySource }
         guard text.count <= 30_000 else { throw RewriteFailure.tooLong }
         guard let style = settings.selectedInstruction else { throw RewriteFailure.setup }
-        let model = settings.modelID.trimmingCharacters(in: .whitespacesAndNewlines)
-        let accountID = UserDefaults(suiteName: SettingsStore.group)!.string(forKey: "chatgpt.selectedAccount")
+        let selection = try settings.resolvedModel(for: style)
+        let model = selection.modelID.trimmingCharacters(in: .whitespacesAndNewlines)
+        let accountID = selection.provider == .chatgpt ? selection.connectionID : nil
         guard !model.isEmpty else { throw RewriteFailure.setup }
         compatibleServer = settings.compatibleServer
-        switch settings.provider {
+        switch selection.provider {
         case .chatgpt:
             guard accountID != nil else { throw ChatGPTError.notConnected }
             key = ""
@@ -37,15 +41,15 @@ struct RewriteRequest {
             guard let compatibleServer else { throw CompatibleServerError.invalidAddress }
             key = try CredentialStore.loadCompatibleToken(for: compatibleServer)
         case .anthropic, .openai:
-            key = try CredentialStore.load(settings.provider)
+            key = try CredentialStore.load(selection.provider)
             guard !key.isEmpty else { throw RewriteFailure.setup }
         }
         self.accountID = accountID
         self.text = text
         self.prompt = Instruction.composeSystemPrompt(base: settings.basePrompt, style: style.systemPrompt)
-        self.provider = settings.provider
+        self.provider = selection.provider
         self.model = model
-        reasoningEffort = settings.reasoningEffort
+        reasoningEffort = settings.reasoningEffort(provider: selection.provider, model: model)
     }
 
     @MainActor func perform() async throws -> String {
