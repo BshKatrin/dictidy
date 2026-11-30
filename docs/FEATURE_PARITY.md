@@ -54,3 +54,14 @@ Live provider inference and subscription acceptance were not established by synt
 Physical-device installation still needs a team supporting Default Translation App and App Groups;
 Local Network permission still needs verification on hardware. Historical host-Translate verification
 and signing details remain in AGENTS.md.
+
+## Default Translation acceptance (2026-11-30)
+
+On the iPhone 17 simulator (iOS 27.2), confirmed Settings → Apps → Default Apps → Translation
+shows Dictidy selected. From the scratchpad's native editable text selection, chose Select All →
+Translate. iOS presented the Dictidy TranslationUIProvider sheet. With the DEBUG simulator fixture
+explicitly enabled, tapped Rewrite, reviewed the result and tapped Replace selection. The sheet
+closed and the host TextEditor reported exactly `This is a simulator test rewrite.` instead of the
+original selection. This exercises the real system translation handoff and replacement, not a
+scratchpad Rewrite button or mocked host context. The fixture was disabled afterward; automatic
+rewriting stayed off. No live provider request was needed. No implementation changes were required.
