@@ -1,7 +1,6 @@
 # Architecture
 
-A contributor's tour of how Dictidy is put together. For build/test instructions see
-[CONTRIBUTING.md](CONTRIBUTING.md); for the user-facing overview see the [README](README.md).
+A tour of how Dictidy is put together. For build and test commands see [README.md](README.md) and [AGENTS.md](AGENTS.md).
 
 ## Shape
 

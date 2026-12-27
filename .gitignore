@@ -15,20 +15,11 @@ xcuserdata/
 # code-coverage scratch
 cov/
 
-# local browser-automation artifacts (screenshots, downloads)
-/.playwright-mcp/
-
-# Internal marketing workspace (audit, strategy, drafts) — never published
-/marketing/
-
-# Local credentials and deployment state must never enter source control or site/.
+# Local credentials and signing keys must never enter source control.
 .env
 .env.*
 !.env.example
 !.env.sample
-.dev.vars
-.dev.vars.*
-.wrangler/
 *.p12
 *.pfx
 *.key

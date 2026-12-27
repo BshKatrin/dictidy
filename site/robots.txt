@@ -1,5 +1,0 @@
-# Dictidy serves the same static HTML to people and crawlers.
-User-agent: *
-Allow: /
-
-Sitemap: https://dictidy.com/sitemap.xml

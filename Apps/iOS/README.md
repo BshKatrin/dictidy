@@ -38,4 +38,4 @@ ChatGPT connections use your eligible subscription’s sharing allowance. API-ke
 
 This app focuses on rewriting. It does not include the Mac app’s dictation engine.
 
-Development and testing details are in [AGENTS.md](AGENTS.md). Based on the MIT-licensed [Dictidy](https://github.com/danb235/dictidy).
+Development and testing details are in [AGENTS.md](AGENTS.md) and the root [README.md](../../README.md). Based on the MIT-licensed [Dictidy](https://github.com/danb235/dictidy).

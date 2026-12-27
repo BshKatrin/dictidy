@@ -2,417 +2,127 @@
 
 [![CI](https://github.com/BshKatrin/dictidy/actions/workflows/ci.yml/badge.svg)](https://github.com/BshKatrin/dictidy/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/BshKatrin/dictidy?display_name=tag&sort=semver)](https://github.com/BshKatrin/dictidy/releases/latest)
-[![Platform](https://img.shields.io/badge/platform-macOS%2013.3%2B%20%7C%20iOS%2018.4%2B-blue)](#requirements)
+[![Platform](https://img.shields.io/badge/platform-macOS%2013.3%2B%20%7C%20iOS%2018.4%2B-blue)](#platforms-and-providers)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Dictidy is a free, open-source text rewriting and voice dictation project for macOS and iOS.
-
-- **macOS (`Apps/macOS`):** Menu-bar app for in-place text rewriting (global hotkey) and local Whisper voice dictation. Supports on-device Apple Intelligence (macOS 26+), macOS Apple Shortcuts, ChatGPT plans, and Anthropic / OpenAI API keys.
-- **iOS (`Apps/iOS`):** iPhone app and ExtensionKit Default Translation provider for rewriting selected text in place via the system **Translate** menu. See [Apps/iOS/README.md](Apps/iOS/README.md) for iOS setup and provisioning details.
-- **Shared core (`Packages/DictidyCore`):** Local Swift package containing models, prompts, provider clients, OAuth, and diff logic shared by both apps.
-
-**Quick links:** [Install](#install) | [First launch](#first-launch) | [Use Dictidy](#use-dictidy) | [iOS app](Apps/iOS/README.md) | [Privacy](#privacy-and-storage) | [Build from source](#build-from-source)
-
----
-
-## Install
-
-**Most people should start here. No developer tools are required.**
-
-### Requirements
-
-- Apple Silicon Mac
-- macOS 13.3 or later
-- For rewriting: on-device **Apple Intelligence** (macOS 26+), a macOS **Apple Shortcut** (such as one
-  using **Use Model → ChatGPT**), an eligible ChatGPT Plus or Pro subscription, an
-  [Anthropic API key](https://console.anthropic.com/settings/keys), or an
-  [OpenAI API key](https://platform.openai.com/api-keys). ChatGPT plan access is currently in preview.
-- For dictation: about 1.6 GB for the local Whisper speech model
-
-### Download and open
-
-1. Download the latest app:
-   [**Dictidy-macOS.zip**](https://github.com/danb235/dictidy/releases/latest/download/Dictidy-macOS.zip)
-2. Unzip it and move **Dictidy.app** to **Applications**.
-3. Clear macOS quarantine:
-   ```sh
-   xattr -dr com.apple.quarantine /Applications/Dictidy.app
-   ```
-   You can also open the app once, dismiss the warning, then go to **System Settings -> Privacy &
-   Security -> Open Anyway**.
-4. Launch **Dictidy**. It appears in the menu bar, not the Dock.
-
-Dictidy is self-signed and not notarized. That is why macOS shows the first-open warning. Releases use
-a stable signing identity so Accessibility and Microphone permissions carry across app updates.
-
-### Updates
-
-Use **Check for Updates...** from the Dictidy menu-bar icon. The app downloads the latest release,
-shows the release notes, installs it, and relaunches.
-
----
-
-## First Launch
-
-On first launch, Dictidy opens a setup wizard. It verifies each step before letting you continue, so you
-do not have to guess whether macOS permissions, keys, or model downloads worked.
-
-You can set up any mix of these:
-
-- **Rewriting:** connect ChatGPT with **Continue with ChatGPT**, or save an Anthropic or OpenAI API
-  key. Choose a default model from the connections you configure; individual instructions can
-  override it in **Settings -> Instructions**. ChatGPT plan and OpenAI API models appear separately
-  so you can choose how requests are funded.
-- **Dictation:** download the Whisper model, grant Microphone access, and choose dictation shortcuts.
-
-Dictidy also needs **Accessibility** access so it can copy selected text and paste the result back into
-the app you were already using. After granting Accessibility, quit and relaunch Dictidy so macOS applies
-the permission.
-
-You can reopen setup anytime from **Settings -> General -> Run Setup Again...**.
-
----
-
-## Use Dictidy
-
-### Rewrite selected text
-
-1. Select text in any app.
-2. Press **Shift-Command-R** for Auto Clean, or choose another instruction from the menu-bar icon.
-3. Dictidy replaces the selected text with the rewritten version.
-
-### Dictate by voice
-
-1. Press your **Dictate** or **Dictate + Clean** shortcut.
-2. Speak.
-3. Press the shortcut again to stop.
-4. Dictidy pastes the transcript at your cursor.
-
-**Dictate** pastes the raw transcript. **Dictate + Clean** transcribes locally, then cleans the text
-with the cleanup instruction's selected model. If cleanup has no instruction, or that instruction
-uses an unavailable default model, it pastes the raw transcript instead. An unavailable explicit
-model override blocks recording until you change it.
-
-### Use Apple Intelligence (on-device) or Apple Shortcuts
-
-- **Apple Intelligence (On-Device):** On macOS 26+ with Apple Intelligence enabled, `Apple Intelligence · On-Device`
-  appears automatically in **Settings -> Rewrite -> Default model** (and in per-instruction model overrides).
-  It runs locally via Apple's `FoundationModels` framework with no account, API key, or network request.
-- **Apple Shortcuts:** In **Settings -> Rewrite -> Apple Shortcuts**, add any macOS Shortcut to expose it as a
-  model in Dictidy. To route rewrites through Apple's Shortcuts **ChatGPT** extension (or Private Cloud Compute /
-  On-Device), create a shortcut containing the **Use Model** action with **Shortcut Input** as the prompt, click
-  **Reload**, add the shortcut, and select it as your default model or an instruction override.
-
-### Connect a ChatGPT subscription
-
-In **Settings -> Rewrite**, click **Continue with ChatGPT**. Your browser opens OpenAI’s sign-in and
-consent screen. Use your eligible Plus or Pro account and allow Dictidy to use your plan. Return to
-Dictidy and choose a model in the **ChatGPT plan** section of **Default model**. Existing API-model
-selections stay selected until you change them.
-
-**Using ChatGPT plan** identifies this billing path. **Manage usage** opens ChatGPT settings, where
-you can review Dictidy’s access, limits, and permission to use ChatGPT credits. Usage shares your
-account’s applicable limits. Dictidy never switches a ChatGPT request to paid API-key access when
-plan access fails or a limit is reached. Your original text stays in place on failure.
-
-Use **Add account** to connect another account or workspace. The account picker keeps registrations
-separate; choose a model for the active account after switching. **Sign Out** clears that account’s
-local tokens and attempts remote session revocation. The registration is retained for reconnection.
-Sign out, or disconnect Dictidy in ChatGPT settings, before uninstalling to revoke access remotely.
-
-For build instructions and an end-to-end acceptance checklist, see
-[Testing ChatGPT subscriptions](docs/CHATGPT_TESTING.md).
-
-### Customize instructions
-
-Open **Settings -> Instructions** to add, edit, reorder, duplicate, delete, or assign shortcuts to
-instructions. Each instruction can have its own name, model, style prompt, and global hotkey.
-
-The **Model** picker under an instruction's name starts with **Use default**, which follows the
-**Default model** in Settings -> Rewrite. Choose a specific ChatGPT plan, Anthropic, or OpenAI API
-model to override the default for that instruction. This applies to menu actions, shortcuts, Dictate + Clean, and
-History's **Rewrite again**. Duplicating an instruction copies its model choice.
-
-An unavailable override stays saved and shows a warning. Dictidy asks you to choose another model
-or Use default rather than switching models automatically. Dictate + Clean checks the override
-before recording. If cleanup fails after transcription, the raw transcript is available through
-**Paste Last Text** and History when enabled, without being pasted automatically. Escape discards
-cancelled work.
-
-The built-in choices are **Auto Clean**, for tidying dictated speech while keeping your voice, and
-**Rewrite**, for composing a clearer professional message with more freedom over wording and flow.
-Editable **Base instructions** supply shared rules for preserving meaning, returning only the result,
-and formatting emails. The selected style controls how much to change the writing.
-
-Existing custom instructions are preserved. An upgrade removes only untouched Formal, Friendly, and
-Translate to English presets and adds Rewrite if you do not already have an instruction with that name.
-
-### Recover previous work
-
-Choose **Copy Last Text** at the top of the Dictidy menu to copy the latest rewrite or dictation
-to your clipboard for manual pasting. The copied text stays on your clipboard even when clipboard
-restoration is enabled.
-
-If the latest output did not reach your text box, click in the box, open the Dictidy menu-bar icon,
-and choose **Paste Last Text**. It retries the latest rewrite or dictation at that cursor without
-generating again. The latest output is available until you quit Dictidy or clear history, including
-when history is turned off. Your clipboard restore setting also applies to this action.
-
-Open **History** from the menu to recover recent rewrites and dictations. History is enabled by default,
-stored locally as plaintext JSON, and capped to the newest 100 entries. You can turn off saving new
-entries or clear existing history in **Settings -> General**.
-
----
-
-## What Dictidy Does Well
-
-- **Works anywhere you type.** Dictidy uses macOS copy and paste automation, so it works across Mail,
-  Slack, Notes, browsers, editors, and most standard text fields.
-- **Rewrites existing text.** Clean up rough notes, compose professional messages, or create your
-  own instructions.
-- **Dictates locally.** Speech-to-text uses Whisper on your Mac. Audio is not uploaded.
-- **Uses your existing plan or API keys.** Dictidy is free and open source. Connect an eligible
-  ChatGPT plan, or use separately billed API access. Local voice transcription needs neither.
-- **Offers one model menu.** Connect ChatGPT, Anthropic, OpenAI API access, or any combination and
-  choose among their available text models. Refresh Models updates the list without changing a
-  selection that is still available.
-- **Keeps setup visible.** The menu tells you what is missing and links directly to the relevant setup
-  step.
-- **Has no telemetry.** Dictidy does not collect analytics.
-
----
-
-## Privacy and Storage
-
-| Data | Where it goes |
-|---|---|
-| Dictation audio | Processed on-device, kept in memory, not written to disk |
-| Whisper transcription | Produced on-device |
-| Rewrite text, including Dictate + Clean transcripts | Sent to the provider of the selected model, Anthropic or OpenAI |
-| API keys | Stored separately in the macOS Keychain, sent only to their respective provider |
-| ChatGPT access, refresh, and ID tokens | Stored in Dictidy’s macOS Keychain entry; used only with OpenAI |
-| ChatGPT account labels, client registrations, and installation ID | Stored locally in UserDefaults; no ChatGPT conversation access |
-| Whisper speech model | `~/Library/Application Support/Dictidy` |
-| Settings and instructions | `UserDefaults` under `com.opensource.dictidy` |
-| History | Local JSON in Application Support, newest 100 entries |
-
----
-
-## How Dictidy Compares
-
-Dictidy combines free local dictation with configurable text rewriting on Apple Silicon Macs.
-Cleanup and rewriting use your connected ChatGPT plan or an Anthropic or OpenAI API key. API-key
-requests use separate API billing.
-
-For dated comparisons and links to official product sources, see the
-[Wispr Flow comparison](https://dictidy.com/dictidy-vs-wispr-flow),
-[superwhisper comparison](https://dictidy.com/superwhisper-alternative), and
-[free Mac dictation guide](https://dictidy.com/best-free-dictation-app-mac).
-Check current features and plans before choosing an app.
-
----
-
-## Troubleshooting
-
-### Hotkey does nothing
-
-Make sure Dictidy has **Accessibility** access, then quit and relaunch it. macOS often requires a
-relaunch before a new Accessibility grant applies.
-
-### Dictidy cannot be opened
-
-The downloaded app is self-signed but not notarized. Clear quarantine:
-
-```sh
-xattr -dr com.apple.quarantine /Applications/Dictidy.app
-```
-
-Or open it once, dismiss the warning, then approve it in **System Settings -> Privacy & Security ->
-Open Anyway**.
-
-### Rewrite models are missing
-
-Open **Settings -> Rewrite**, connect ChatGPT or save an Anthropic or OpenAI API key, and click
-**Refresh Models**. Each connection shows its own loading status or error. Only configured
-connections appear in the model menu. If a request fails, the original text stays in place; choose
-another model to try again.
-
-### Dictation asks for the speech model
-
-Open **Settings -> Dictation** and download the Whisper model. The model is about 1.6 GB and downloads
-once. Dictation also needs Microphone access.
-
-### No text selected
-
-Make sure text is actually selected and that the current app supports standard copy and paste.
-
-### Pasting into a remote desktop
-
-Dictidy works inside Screen Sharing, Windows App, Jump, Screens, TeamViewer, AnyDesk, Citrix, Parsec,
-and VNC Viewer windows. Turn on clipboard sharing in your remote desktop client, because Dictidy pastes
-through your local clipboard. Pastes into these apps wait a little longer so the clipboard can sync
-to the remote machine first.
-
----
-
-## Build From Source
-
-This section is for contributors. If you only want to use Dictidy, install the prebuilt app above.
-Source builds are labeled with the latest changelog version plus `-local` and check for releases in
-`BshKatrin/dictidy`. They do not offer updates from the original repository. Installing an in-app
-update replaces your local app bundle with this fork's published release; rebuild from source to
-keep using your own changes.
-
-### Requirements
-
-- Xcode Command Line Tools: `xcode-select --install`
-- Apple Silicon Mac
-- macOS 13.3 or later
-
-### Build and launch (macOS)
-
-```sh
-git clone https://github.com/BshKatrin/dictidy.git
-cd dictidy/Apps/macOS
-./Scripts/setup-signing.sh
-./Scripts/build-app.sh
-./Scripts/run.sh
-```
-
-To choose an installed SDK explicitly, prefix the build command with `SDKROOT=/path/to/MacOSX.sdk`.
-
-`setup-signing.sh` creates a local self-signed signing identity. This keeps Accessibility and Keychain
-grants stable across rebuilds. Without it, every rebuild gets a new ad-hoc signature and macOS may ask
-for permissions again.
-
-To install in Applications, quit Dictidy, then run (from `Apps/macOS`):
-
-```sh
-ditto Dictidy.app /Applications/Dictidy.app
-open /Applications/Dictidy.app
-```
-
-Repeat the build and copy steps after pulling changes to update your installed app. Settings,
-credentials, and downloaded speech models are shared with the previous installation.
-
-### Test
-
-```sh
-# macOS CLT-compatible core test runner + platform checks
-cd Apps/macOS
-swift run DictidyTests
-./Scripts/test-chatgpt-platform.sh
-
-# Full Xcode / iOS (from repo root)
-swift test --package-path Packages/DictidyCore
-./Apps/iOS/Scripts/check.sh
-```
-
-The macOS test runner (`DictidyTests`) is dependency-free and works with Command Line Tools alone.
-The iOS app requires Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen); see
-[Apps/iOS/README.md](Apps/iOS/README.md) and [Apps/iOS/AGENTS.md](Apps/iOS/AGENTS.md).
-
-### Project Structure
+Personal fork of the MIT-licensed [Dictidy](https://github.com/danb235/dictidy), organized as a Swift monorepo for macOS and iOS with one shared core package.
+
+- **macOS (`Apps/macOS`):** Menu-bar app for in-place text rewriting (global hotkey) and local on-device Whisper voice dictation.
+- **iOS (`Apps/iOS`):** iPhone app and ExtensionKit Default Translation provider for rewriting selected text in place through the system **Translate** menu. See [Apps/iOS/README.md](Apps/iOS/README.md).
+- **Shared core (`Packages/DictidyCore`):** Pure SwiftPM library containing models, prompts, provider clients, ChatGPT OAuth, reasoning effort, and diff logic used by both apps.
+
+## Platforms and providers
+
+| Capability | macOS (`Apps/macOS`) | iOS (`Apps/iOS`) |
+| --- | --- | --- |
+| Minimum OS | macOS 13.3+ (Apple Silicon) | iOS 18.4+ |
+| Text integration | Global hotkey (synthetic Cmd+C / Cmd+V) | System Translate selection menu (explicit Replace) |
+| Local Whisper dictation | Yes (`whisper.cpp` `large-v3-turbo`) | No |
+| Anthropic & OpenAI API keys | Yes | Yes |
+| ChatGPT plan OAuth | Yes | Yes |
+| Apple Intelligence (on-device) | macOS 26+ | iOS 26+ |
+| Apple Shortcuts | Yes | No |
+| Local / custom OpenAI-compatible server | Core only | Yes |
+| Reasoning effort picker | Core only | Yes |
+| Local history | Yes (last 100 entries) | No (in-session diff only) |
+
+## Project layout
 
 ```text
 Packages/
-  DictidyCore/           Shared SwiftPM library (models, prompts, API clients, OAuth, diffing) + XCTests
+  DictidyCore/           Shared SwiftPM library (.macOS 13.3+, .iOS 18.4+) + XCTests
 Apps/
   macOS/
     Package.swift        CLT-buildable SwiftPM manifest (depends on local DictidyCore)
-    Sources/
-      Dictidy/           Menu-bar app, settings UI, permissions, services, dictation
-      DictidyTests/      Dependency-free CLT test runner
+    Sources/Dictidy/     Menu-bar app, SwiftUI settings, permissions, Whisper, Shortcuts
+    Sources/DictidyTests/ Dependency-free CLT test runner
     Tests/               Native macOS ChatGPT platform tests
     Scripts/             build-app.sh, run.sh, setup-signing.sh, test-chatgpt-platform.sh, uninstall.sh
     Resources/           Info.plist, AppIcon.svg, AppIcon.icns
   iOS/
     project.yml          XcodeGen spec (depends on local DictidyCore)
-    App/                 iPhone SwiftUI containing app
+    App/                 iPhone SwiftUI host app
     Extension/           ExtensionKit TranslationUIProvider extension
     Shared/              iOS app + extension shared adapters (Keychain, App Group, RewritePanel)
     Tests/               iOS simulator XCTest suite
     Scripts/check.sh     Regenerate Xcode project + run core and simulator tests
-docs/                    Shared testing guides
-site/                    Static marketing site
+docs/
+  CHATGPT_TESTING.md     Manual acceptance checklist for ChatGPT subscription OAuth
 ```
 
-### Architecture Notes
+## Build and run
 
-| Concern | Implementation |
-|---|---|
-| App shell | SwiftUI `MenuBarExtra`, no Dock icon |
-| Global hotkeys | [`KeyboardShortcuts`](https://github.com/sindresorhus/KeyboardShortcuts) |
-| Capture and replace | Synthetic Command-C, rewrite/transcribe, synthetic Command-V, then optional clipboard restore |
-| Rewriting | Anthropic Messages API or OpenAI Responses API, with API keys or ChatGPT plan OAuth and live model catalogs |
-| Speech-to-text | Whisper `large-v3-turbo` via prebuilt `whisper.cpp` XCFramework |
-| Audio capture | `AVAudioEngine` to 16 kHz mono samples |
-| Launch at login | `SMAppService.mainApp` |
+### macOS (Command Line Tools only)
 
-`KeyboardShortcuts` is pinned to 1.15.0 because newer releases use SwiftUI preview macros that require
-full Xcode. Dictidy is intentionally buildable with Command Line Tools.
-
----
-
-## Uninstall
-
-To remove the installed app:
+Requires Apple Silicon, macOS 13.3+, and Xcode Command Line Tools (`xcode-select --install`). Full Xcode is not required.
 
 ```sh
-rm -rf /Applications/Dictidy.app
+cd Apps/macOS
+./Scripts/setup-signing.sh   # once: local self-signed identity so macOS grants persist across rebuilds
+./Scripts/build-app.sh       # compiles and assembles Apps/macOS/Dictidy.app
+./Scripts/run.sh             # launches it
 ```
 
-To remove all stored state too:
+To install into `/Applications`, quit Dictidy and copy the bundle:
 
 ```sh
-rm -rf ~/Library/"Application Support"/Dictidy
-rm -f  ~/Library/Preferences/com.opensource.dictidy.plist
-rm -rf ~/Library/Caches/com.opensource.dictidy
-rm -rf ~/Library/HTTPStorages/com.opensource.dictidy
-defaults delete com.opensource.dictidy 2>/dev/null || true
-security delete-generic-password -s com.opensource.dictidy -a anthropic-api-key 2>/dev/null || true
-security delete-generic-password -s com.opensource.dictidy -a openai-api-key 2>/dev/null || true
-security delete-generic-password -s com.opensource.dictidy -a chatgpt-credentials 2>/dev/null || true
-tccutil reset Accessibility com.opensource.dictidy
-tccutil reset Microphone com.opensource.dictidy
+ditto Apps/macOS/Dictidy.app /Applications/Dictidy.app
+open /Applications/Dictidy.app
 ```
 
-From a source checkout, you can run the full reset script:
+To target a specific SDK explicitly, prefix the build with `SDKROOT=/path/to/MacOSX.sdk`. Source builds stamp the latest changelog version with `-local` and check for updates in `BshKatrin/dictidy`.
+
+To uninstall the macOS app and reset all local preferences, Keychain items, and TCC grants:
 
 ```sh
 ./Apps/macOS/Scripts/uninstall.sh --dry-run
 ./Apps/macOS/Scripts/uninstall.sh
 ```
 
----
+### iOS (Xcode + XcodeGen)
 
-## Releasing
-
-Maintainers publish macOS releases by updating `CHANGELOG.md`, pushing a `vX.Y.Z` (or `macos-vX.Y.Z`) tag, and letting
-`.github/workflows/release.yml` build, sign, zip, checksum, and publish the GitHub Release.
-
-Release signing secrets are created with:
+Requires full Xcode (iOS 18.4+ SDK) and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```sh
-./Apps/macOS/Scripts/setup-ci-signing.sh
+cd Apps/iOS
+xcodegen generate
+open Dictidy.xcodeproj
 ```
 
----
+Installing the Translate integration on a physical iPhone requires a paid Apple Developer Program team (Apple's free Personal Team cannot provision the Default Translation App capability). See [Apps/iOS/README.md](Apps/iOS/README.md) and [Apps/iOS/AGENTS.md](Apps/iOS/AGENTS.md) for signing and setup details.
 
-## Contributing
+## Tests
 
-Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and
-[ARCHITECTURE.md](ARCHITECTURE.md). By participating, you agree to the
-[Code of Conduct](CODE_OF_CONDUCT.md).
+```sh
+# macOS (CLT-only): core tests + native ChatGPT loopback/Security checks
+cd Apps/macOS
+swift run DictidyTests
+./Scripts/test-chatgpt-platform.sh
 
----
+# Full Xcode: DictidyCore XCTests + iOS simulator suite
+swift test --package-path Packages/DictidyCore
+./Apps/iOS/Scripts/check.sh
+```
 
-## Security
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the macOS build, `DictidyTests` with a 99% line-coverage gate on `DictidyCore`, native macOS ChatGPT checks, `DictidyCore` XCTests, and iOS XcodeGen + simulator tests on every push and PR.
 
-Your API keys and ChatGPT sign-in tokens stay in the macOS Keychain. Voice transcription runs on-device; rewriting sends text
-to the provider of your selected model. Dictidy sends no telemetry. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+## Privacy and storage
 
----
+- **Credentials:** API keys and ChatGPT OAuth tokens live in the macOS or iOS Keychain (never in `UserDefaults`, logs, or source control). Each credential is sent only to its fixed provider host.
+- **Voice dictation (macOS):** Audio stays in memory and Whisper transcribes locally on-device. Dictate + Clean sends only the transcript to your selected rewrite provider.
+- **Rewriting:** Apple Intelligence runs on-device. Cloud providers receive only the selected text and configured prompts (`store: false` on OpenAI). Local/custom servers send requests only to the URL you configure.
+- **No telemetry:** Dictidy sends no analytics or tracking requests.
+
+## Releasing (macOS)
+
+Update [CHANGELOG.md](CHANGELOG.md), push a `vX.Y.Z` (or `macos-vX.Y.Z`) tag, and let [.github/workflows/release.yml](.github/workflows/release.yml) build, sign, zip, checksum, and publish the GitHub Release. Configure CI signing secrets once with `./Apps/macOS/Scripts/setup-ci-signing.sh`.
+
+## Documentation
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): System design, provider protocols, and build choices
+- [AGENTS.md](AGENTS.md): Monorepo conventions and verification commands
+- [Apps/iOS/README.md](Apps/iOS/README.md) & [Apps/iOS/AGENTS.md](Apps/iOS/AGENTS.md): iOS app usage, architecture, and signing
+- [docs/CHATGPT_TESTING.md](docs/CHATGPT_TESTING.md): End-to-end ChatGPT OAuth acceptance checklist
 
 ## License
 
