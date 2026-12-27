@@ -4,6 +4,8 @@
 <dict>
 	<key>CFBundleDisplayName</key>
 	<string>Dictidy</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>SharedKeychainGroup</key>
 	<string>$(AppIdentifierPrefix)com.bshkatrin.dictidy.ios.shared</string>
 	<key>UILaunchScreen</key>
