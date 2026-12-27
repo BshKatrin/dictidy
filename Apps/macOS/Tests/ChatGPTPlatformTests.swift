@@ -1,6 +1,6 @@
 import Foundation
 import Security
-import DictidyKit
+import DictidyCore
 
 /// Real loopback networking and Security.framework signatures, using only ephemeral test keys.
 @main

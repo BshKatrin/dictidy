@@ -1,4 +1,5 @@
 import Foundation
+import DictidyCore
 
 /// One atomic JSON vault; no credentials in UserDefaults or another application's storage.
 enum KeychainService {

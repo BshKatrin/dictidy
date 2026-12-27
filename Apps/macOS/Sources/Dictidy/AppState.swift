@@ -3,7 +3,7 @@ import AudioToolbox
 import SwiftUI
 import Combine
 import KeyboardShortcuts
-import DictidyKit
+import DictidyCore
 
 /// Which Settings tab to show — lets the menu deep-link to the relevant setup step.
 enum SettingsTab: Hashable {
@@ -208,7 +208,7 @@ final class AppState: ObservableObject {
         switch provider {
         case .anthropic: return hasAnthropicAPIKey
         case .openai: return hasOpenAIAPIKey
-        case .chatgpt, .appleIntelligence, .appleShortcuts: return false
+        case .chatgpt, .appleIntelligence, .appleShortcuts, .compatible: return false
         }
     }
 
@@ -218,15 +218,16 @@ final class AppState: ObservableObject {
         case .chatgpt: return chatGPT.isConnected
         case .appleIntelligence: return appleIntelligenceStatus.isAvailable
         case .appleShortcuts: return !enabledShortcuts.isEmpty
+        case .compatible: return false
         }
     }
 
     var configuredProviders: Set<RewriteProvider> {
-        Set(RewriteProvider.allCases.filter { isConfigured($0) })
+        Set(RewriteProvider.supportedOnCurrentPlatform.filter { isConfigured($0) })
     }
 
     var availableModels: [RewriteModel] {
-        RewriteProvider.allCases.flatMap { provider in
+        RewriteProvider.supportedOnCurrentPlatform.flatMap { provider in
             let catalog = models.filter {
                 $0.provider == provider && isConfigured(provider)
                     && (provider != .chatgpt || $0.connectionID == chatGPT.selectedAccountID)
@@ -414,6 +415,8 @@ final class AppState: ObservableObject {
             return try await AppleShortcutsClient.rewrite(
                 shortcutName: model.modelID, text: userText, systemPrompt: configuration.systemPrompt,
                 runner: { try await AppleShortcutsService.run(shortcutName: $0, prompt: $1) })
+        case .compatible:
+            throw RewriteConfigurationError.modelUnavailable(model.id)
         }
     }
 
@@ -816,6 +819,8 @@ final class AppState: ObservableObject {
                 modelErrors[provider] = ChatGPTError.notConnected.localizedDescription
             case .appleShortcuts:
                 modelErrors[provider] = AppleShortcutsError.notConfigured.localizedDescription
+            case .compatible:
+                modelErrors[provider] = CompatibleServerError.invalidAddress.localizedDescription
             case .anthropic, .openai, .appleIntelligence:
                 modelErrors[provider] = "Add your \(provider.displayName) API key first."
             }
@@ -850,6 +855,8 @@ final class AppState: ObservableObject {
                 list = AppleIntelligenceCatalog.models(for: appleIntelligenceStatus)
             case .appleShortcuts:
                 list = AppleShortcutsClient.models(from: enabledShortcuts)
+            case .compatible:
+                list = []
             }
             guard refreshTokens[provider] == token, isConfigured(provider) else { return }
             models.removeAll { $0.provider == provider }

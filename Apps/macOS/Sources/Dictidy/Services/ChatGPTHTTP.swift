@@ -1,6 +1,6 @@
 import Foundation
 import Security
-import DictidyKit
+import DictidyCore
 
 /// Keep OAuth tokens out of cookies, caches, and redirects. All destinations are fixed HTTPS URLs.
 enum ChatGPTHTTP {

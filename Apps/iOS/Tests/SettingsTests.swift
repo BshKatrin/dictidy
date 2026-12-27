@@ -1,6 +1,7 @@
 #if canImport(UIKit)
 import XCTest
 @testable import Dictidy
+import DictidyCore
 
 final class SettingsTests: XCTestCase {
     @MainActor func testStyleOverridesStayBoundToTheirConnection() throws {

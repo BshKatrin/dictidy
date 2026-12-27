@@ -1,5 +1,5 @@
 import Foundation
-import DictidyKit
+import DictidyCore
 
 /// Persists the rewrite history as a JSON file in Application Support. A file (not UserDefaults)
 /// keeps the potentially-large before/after text out of the preferences plist. All operations are

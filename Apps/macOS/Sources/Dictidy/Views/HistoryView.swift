@@ -1,6 +1,6 @@
 import Foundation
 import SwiftUI
-import DictidyKit
+import DictidyCore
 
 /// Browse past rewrites and dictations, and copy any of the text back to the clipboard.
 struct HistoryView: View {

@@ -22,6 +22,11 @@ public enum WordDiff {
         let n = a.count, m = b.count
         guard n > 0 || m > 0 else { return [] }
 
+        // Bound memory for long passages; the complete texts remain available for comparison.
+        guard n == 0 || m <= 1_000_000 / max(n, 1) else {
+            return [DiffToken(text: before, kind: .deleted), DiffToken(text: after, kind: .inserted)]
+        }
+
         // lcs[i][j] = LCS length of a[i...] and b[j...].
         var lcs = [[Int]](repeating: [Int](repeating: 0, count: m + 1), count: n + 1)
         if n > 0 && m > 0 {

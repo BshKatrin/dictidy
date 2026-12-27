@@ -1,5 +1,5 @@
 import Foundation
-import DictidyKit
+import DictidyCore
 
 // A tiny, dependency-free test runner. XCTest and swift-testing aren't fully available under
 // the Command Line Tools (they ship with full Xcode), so this runs anywhere `swift` does:
@@ -296,7 +296,7 @@ do {
 }
 do {
     let text = try AnthropicClient.parseRewriteText(data(#"""
-    {"content":[{"type":"thinking","thinking":"hmm"},
+    {"stop_reason":"end_turn","content":[{"type":"thinking","thinking":"hmm"},
                 {"type":"text","text":"Hello "},
                 {"type":"text","text":"world."}]}
     """#))
@@ -304,8 +304,11 @@ do {
 } catch {
     check("parseRewriteText joins text blocks, ignores others", false)
 }
+checkThrows("parseRewriteText throws on truncated stop_reason") {
+    _ = try AnthropicClient.parseRewriteText(data(#"{"stop_reason":"max_tokens","content":[{"type":"text","text":"partial"}]}"#))
+}
 checkThrows("parseRewriteText throws on empty content") {
-    _ = try AnthropicClient.parseRewriteText(data(#"{"content":[]}"#))
+    _ = try AnthropicClient.parseRewriteText(data(#"{"stop_reason":"end_turn","content":[]}"#))
 }
 checkThrows("parseRewriteText throws on malformed body") {
     _ = try AnthropicClient.parseRewriteText(data(#"{"unexpected":true}"#))
@@ -320,7 +323,7 @@ checkThrows("parseModels throws on a malformed body (.decoding)") {
     _ = try AnthropicClient.parseModels(data(#"{"unexpected":true}"#))
 }
 check("every AnthropicError case has a non-empty description",
-      [AnthropicError.missingAPIKey, .http(429, "x"), .emptyResponse, .network("x"), .decoding("x")]
+      [AnthropicError.missingAPIKey, .http(429, "x"), .incompleteResponse, .emptyResponse, .network("x"), .decoding("x")]
         .allSatisfy { !($0.errorDescription ?? "").isEmpty })
 
 print("AnthropicClient network (stub transport)")
@@ -337,16 +340,29 @@ await checkAsync("request and response preserve email paragraph breaks", {
             throw URLError(.badServerResponse)
         }
         let response = try JSONSerialization.data(withJSONObject: [
+            "stop_reason": "end_turn",
             "content": [["type": "text", "text": source]]
         ])
         return (response, httpResponse(200))
     })
     return try await client.rewrite(text: user, systemPrompt: system, model: "test-model") == source
 })
-let okBody = #"{"content":[{"type":"text","text":"Hello world."}]}"#
+let okBody = #"{"stop_reason":"end_turn","content":[{"type":"text","text":"Hello world."}]}"#
 await checkAsync("rewrite parses a 200 response") {
     try await AnthropicClient(apiKey: "k", transport: stubTransport(200, okBody))
         .rewrite(text: "x", systemPrompt: "s", model: "m") == "Hello world."
+}
+await checkAsync("Anthropic reasoningEffort sends output_config and adaptive thinking") {
+    let client = AnthropicClient(apiKey: "k", transport: { request in
+        guard let body = request.httpBody,
+              let payload = try JSONSerialization.jsonObject(with: body) as? [String: Any],
+              (payload["output_config"] as? [String: String]) == ["effort": "medium"],
+              (payload["thinking"] as? [String: String]) == ["type": "adaptive"] else {
+            throw URLError(.badServerResponse)
+        }
+        return (data(okBody), httpResponse(200))
+    })
+    return try await client.rewrite(text: "x", systemPrompt: "s", model: "claude-sonnet-4-6", reasoningEffort: .medium) == "Hello world."
 }
 await checkAsync("listModels parses a 200 response") {
     try await AnthropicClient(apiKey: "k",
@@ -371,9 +387,13 @@ await expectAnthropicError("transport failure → .network", {
         .rewrite(text: "x", systemPrompt: "s", model: "m")
 }, where: { if case .network = $0 { return true }; return false })
 await expectAnthropicError("empty content → .emptyResponse", {
-    _ = try await AnthropicClient(apiKey: "k", transport: stubTransport(200, #"{"content":[]}"#))
+    _ = try await AnthropicClient(apiKey: "k", transport: stubTransport(200, #"{"stop_reason":"end_turn","content":[]}"#))
         .rewrite(text: "x", systemPrompt: "s", model: "m")
 }, where: { $0 == .emptyResponse })
+await expectAnthropicError("truncated response → .incompleteResponse", {
+    _ = try await AnthropicClient(apiKey: "k", transport: stubTransport(200, #"{"stop_reason":"max_tokens","content":[{"type":"text","text":"cut"}]}"#))
+        .rewrite(text: "x", systemPrompt: "s", model: "m")
+}, where: { $0 == .incompleteResponse })
 await expectAnthropicError("malformed 200 body → .decoding", {
     _ = try await AnthropicClient(apiKey: "k", transport: stubTransport(200, #"{"unexpected":true}"#))
         .rewrite(text: "x", systemPrompt: "s", model: "m")
@@ -384,8 +404,9 @@ await expectAnthropicError("non-UTF8 error body → .http with fallback message"
 }, where: { if case .http(500, let msg) = $0 { return msg == "unknown error" }; return false })
 
 print("Online providers and selection")
-check("providers include ChatGPT plan, Apple Intelligence, and Apple Shortcuts",
-      RewriteProvider.allCases == [.anthropic, .openai, .chatgpt, .appleIntelligence, .appleShortcuts]
+check("providers include ChatGPT plan, Apple Intelligence, Apple Shortcuts, and compatible servers",
+      RewriteProvider.allCases == [.anthropic, .openai, .chatgpt, .appleIntelligence, .appleShortcuts, .compatible]
+      && RewriteProvider.supportedOnCurrentPlatform == [.anthropic, .openai, .chatgpt, .appleIntelligence, .appleShortcuts]
       && RewriteProvider.apiKeyProviders == [.anthropic, .openai]
       && RewriteProvider.chatgpt.displayName == "ChatGPT plan" && RewriteProvider.chatgpt.keyURL == nil
       && RewriteProvider.chatgpt.apiHost == "api.openai.com"
@@ -394,7 +415,10 @@ check("providers include ChatGPT plan, Apple Intelligence, and Apple Shortcuts",
       && RewriteProvider.appleIntelligence.keyURL == nil
       && RewriteProvider.appleShortcuts.displayName == "Apple Shortcuts"
       && RewriteProvider.appleShortcuts.apiHost == "macOS Shortcuts"
-      && RewriteProvider.appleShortcuts.keyURL == nil)
+      && RewriteProvider.appleShortcuts.keyURL == nil
+      && RewriteProvider.compatible.displayName == "Local / custom server"
+      && RewriteProvider.compatible.apiHost == "your configured server"
+      && RewriteProvider.compatible.keyURL == nil)
 check("obsolete local provider is not selectable", RewriteProvider(rawValue: "local") == nil)
 check("provider labels and credential destinations are distinct",
       RewriteProvider.anthropic.displayName == "Anthropic" && RewriteProvider.openai.displayName == "OpenAI"
@@ -703,6 +727,160 @@ await checkAsync("rewrite rejects blank shortcut name without invoking runner") 
 check("removing a Shortcut never silently falls back to a paid API key model",
       RewriteModel.resolvedSelection("appleShortcuts:Dictidy ChatGPT", models: [gpt], configuredProviders: [.openai])
       == "appleShortcuts:Dictidy ChatGPT")
+
+print("Compatible server, reasoning effort, selection IDs, and RewriteSession")
+check("RewriteModel(selectionID:) parses qualified IDs and rejects malformed ones",
+      RewriteModel(selectionID: "openai:ft:gpt-4.1:custom") == RewriteModel(provider: .openai, modelID: "ft:gpt-4.1:custom", displayName: "ft:gpt-4.1:custom")
+      && RewriteModel(selectionID: "chatgpt:acct:gpt-test") == RewriteModel(provider: .chatgpt, modelID: "gpt-test", displayName: "gpt-test", connectionID: "acct")
+      && RewriteModel(selectionID: "compatible:srv:local/model:tag") == RewriteModel(provider: .compatible, modelID: "local/model:tag", displayName: "local/model:tag", connectionID: "srv")
+      && RewriteModel(selectionID: "appleShortcuts:Quick Fix") == RewriteModel(provider: .appleShortcuts, modelID: "Quick Fix", displayName: "Quick Fix")
+      && RewriteModel(selectionID: "") == nil
+      && RewriteModel(selectionID: "unknown:model") == nil
+      && RewriteModel(selectionID: "openai:") == nil
+      && RewriteModel(selectionID: "chatgpt:missing-conn") == nil
+      && RewriteModel(selectionID: "compatible::model") == nil
+      && RewriteModel.resolvedSelection("compatible:srv:local", models: [gpt], configuredProviders: [.openai]) == "compatible:srv:local")
+
+let longBefore = String(repeating: "old ", count: 1_000)
+let longAfter = String(repeating: "new ", count: 1_000)
+let longDiff = WordDiff.diff(before: longBefore, after: longAfter)
+check("WordDiff bounds memory on very long passages and reconstructs both texts",
+      longDiff == [DiffToken(text: longBefore, kind: .deleted), DiffToken(text: longAfter, kind: .inserted)])
+
+check("ReasoningEffort labels and model-family options cover all providers",
+      ReasoningEffort.xhigh.label == "Extra high"
+      && ReasoningEffort.max.label == "Maximum"
+      && ReasoningEffort.low.label == "Low"
+      && ReasoningEffort.options(provider: .appleIntelligence, model: "on-device").isEmpty
+      && ReasoningEffort.options(provider: .appleShortcuts, model: "Fix").isEmpty
+      && ReasoningEffort.options(provider: .compatible, model: "llama").isEmpty
+      && ReasoningEffort.options(provider: .anthropic, model: "claude-opus-4-5") == [.low, .medium, .high]
+      && ReasoningEffort.options(provider: .anthropic, model: "claude-sonnet-4-6") == [.low, .medium, .high, .max]
+      && ReasoningEffort.options(provider: .anthropic, model: "claude-opus-4-7") == [.low, .medium, .high, .xhigh, .max]
+      && ReasoningEffort.options(provider: .anthropic, model: "claude-3-haiku").isEmpty
+      && ReasoningEffort.options(provider: .openai, model: "gpt-5-chat").isEmpty
+      && ReasoningEffort.options(provider: .openai, model: "gpt-5-pro").isEmpty
+      && ReasoningEffort.options(provider: .openai, model: "gpt-5.4-pro") == [.medium, .high, .xhigh]
+      && ReasoningEffort.options(provider: .openai, model: "gpt-9-pro").isEmpty
+      && ReasoningEffort.options(provider: .openai, model: "gpt-6-sol") == [.none, .low, .medium, .high, .xhigh, .max]
+      && ReasoningEffort.options(provider: .chatgpt, model: "gpt-6.1-sol") == [.low, .medium, .high, .xhigh, .max]
+      && ReasoningEffort.options(provider: .openai, model: "gpt-5.4") == [.none, .low, .medium, .high, .xhigh]
+      && ReasoningEffort.options(provider: .openai, model: "gpt-5.6") == [.low, .medium, .high, .xhigh, .max]
+      && ReasoningEffort.options(provider: .openai, model: "gpt-5.1") == [.none, .low, .medium, .high]
+      && ReasoningEffort.options(provider: .openai, model: "gpt-5") == [.minimal, .low, .medium, .high]
+      && ReasoningEffort.options(provider: .openai, model: "ft:o3-mini:org") == [.low, .medium, .high]
+      && ReasoningEffort.options(provider: .openai, model: "gpt-4.1").isEmpty)
+
+await checkAsync("OpenAIClient passes reasoningEffort when provided") {
+    let client = OpenAIClient(apiKey: "k", transport: { req in
+        guard let body = req.httpBody,
+              let payload = try JSONSerialization.jsonObject(with: body) as? [String: Any],
+              (payload["reasoning"] as? [String: String]) == ["effort": "low"] else {
+            throw URLError(.badServerResponse)
+        }
+        return (data(#"{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"Done."}]}]}"#), httpResponse(200))
+    })
+    return try await client.rewrite(text: "x", systemPrompt: "s", model: "gpt-6-sol", reasoningEffort: .low) == "Done."
+}
+
+await checkAsync("ChatGPTClient passes reasoningEffort when provided") {
+    let client = ChatGPTClient(accessToken: "tok", connectionID: "acct")
+    let out = try await client.rewrite(text: "x", systemPrompt: "s", model: "gpt-6.1-sol", reasoningEffort: .high) { req in
+        guard let body = req.httpBody,
+              let payload = try JSONSerialization.jsonObject(with: body) as? [String: Any],
+              (payload["reasoning"] as? [String: String]) == ["effort": "high"] else {
+            throw URLError(.badServerResponse)
+        }
+        let lines = AsyncThrowingStream<String, Error> { c in
+            c.yield(#"data: {"type":"response.completed","response":{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"Done."}]}]}}"#)
+            c.yield("")
+            c.finish()
+        }
+        return (lines, httpResponse(200))
+    }
+    return out == "Done."
+}
+
+do {
+    let cfg = try CompatibleServerConfiguration(address: " http://192.168.1.10:11434/ ")
+    let encoded = try JSONEncoder().encode(cfg)
+    let decoded = try JSONDecoder().decode(CompatibleServerConfiguration.self, from: encoded)
+    check("CompatibleServerConfiguration normalizes URL and round-trips",
+          cfg.baseURL.absoluteString == "http://192.168.1.10:11434/v1" && decoded == cfg)
+} catch {
+    check("CompatibleServerConfiguration normalizes URL and round-trips", false)
+}
+checkThrows("CompatibleServerConfiguration rejects credentials and invalid URLs") {
+    _ = try CompatibleServerConfiguration(address: "https://user:pass@localhost/v1")
+}
+let compatErrors: [CompatibleServerError] = [
+    .invalidAddress, .network("err"), .http(500, "bad"), .invalidResponse,
+    .incompleteResponse("length"), .refused, .emptyResponse
+]
+check("all CompatibleServerError cases have non-empty descriptions",
+      compatErrors.allSatisfy { !($0.errorDescription ?? "").isEmpty })
+
+await checkAsync("CompatibleServerClient lists models and rewrites with bearer token") {
+    let server = try CompatibleServerConfiguration(address: "http://127.0.0.1:8080/proxy/v1/")
+    let client = CompatibleServerClient(configuration: server, token: " secret ") { req in
+        guard req.value(forHTTPHeaderField: "Authorization") == "Bearer secret" else {
+            throw URLError(.userAuthenticationRequired)
+        }
+        if req.httpMethod == "GET" {
+            return (data(#"{"data":[{"id":"m1"},{"id":"m1"},{"id":" "}]}"#), httpResponse(200))
+        }
+        return (data(#"{"choices":[{"message":{"role":"assistant","content":"Clean."},"finish_reason":"stop"}]}"#), httpResponse(200))
+    }
+    let ids = try await client.listModelIDs()
+    let out = try await client.rewrite(text: "raw", systemPrompt: "sys", model: "m1")
+    return ids == ["m1"] && out == "Clean."
+}
+
+await checkAsync("CompatibleServerClient handles errors (bad catalog, refusal, incomplete, empty, HTTP, network, non-HTTP)") {
+    let server = try CompatibleServerConfiguration(address: "http://127.0.0.1:8080/v1")
+    func expect(_ body: @escaping () async throws -> Void, match: (CompatibleServerError) -> Bool) async -> Bool {
+        do { try await body(); return false }
+        catch let e as CompatibleServerError { return match(e) }
+        catch { return false }
+    }
+    let badCat = await expect({ _ = try await CompatibleServerClient(configuration: server) { _ in (data("{}"), httpResponse(200)) }.listModelIDs() }, match: { $0 == .invalidResponse })
+    let badShape = await expect({ _ = try await CompatibleServerClient(configuration: server) { _ in (data("{}"), httpResponse(200)) }.rewrite(text: "x", systemPrompt: "s", model: "m") }, match: { $0 == .invalidResponse })
+    let refused = await expect({ _ = try await CompatibleServerClient(configuration: server) { _ in (data(#"{"choices":[{"message":{"role":"assistant","refusal":"no"},"finish_reason":"stop"}]}"#), httpResponse(200)) }.rewrite(text: "x", systemPrompt: "s", model: "m") }, match: { $0 == .refused })
+    let partial = await expect({ _ = try await CompatibleServerClient(configuration: server) { _ in (data(#"{"choices":[{"message":{"role":"assistant","content":"hi"},"finish_reason":"length"}]}"#), httpResponse(200)) }.rewrite(text: "x", systemPrompt: "s", model: "m") }, match: { $0 == .incompleteResponse("length") })
+    let missingContent = await expect({ _ = try await CompatibleServerClient(configuration: server) { _ in (data(#"{"choices":[{"message":{"role":"assistant"},"finish_reason":"stop"}]}"#), httpResponse(200)) }.rewrite(text: "x", systemPrompt: "s", model: "m") }, match: { $0 == .invalidResponse })
+    let empty = await expect({ _ = try await CompatibleServerClient(configuration: server) { _ in (data(#"{"choices":[{"message":{"role":"assistant","content":"   "},"finish_reason":"stop"}]}"#), httpResponse(200)) }.rewrite(text: "x", systemPrompt: "s", model: "m") }, match: { $0 == .emptyResponse })
+    let httpErr = await expect({ _ = try await CompatibleServerClient(configuration: server) { _ in (data(#"{"error":{"message":"fail"}}"#), httpResponse(502)) }.rewrite(text: "x", systemPrompt: "s", model: "m") }, match: { $0 == .http(502, "fail") })
+    let nonHttp = await expect({ _ = try await CompatibleServerClient(configuration: server) { req in (Data(), URLResponse(url: req.url!, mimeType: nil, expectedContentLength: 0, textEncodingName: nil)) }.rewrite(text: "x", systemPrompt: "s", model: "m") }, match: { $0 == .invalidResponse })
+    let netErr = await expect({ _ = try await CompatibleServerClient(configuration: server) { _ in throw URLError(.cannotConnectToHost) }.rewrite(text: "x", systemPrompt: "s", model: "m") }, match: { if case .network = $0 { return true }; return false })
+    var cancelled = false
+    do {
+        _ = try await CompatibleServerClient(configuration: server) { _ in throw CancellationError() }.rewrite(text: "x", systemPrompt: "s", model: "m")
+    } catch is CancellationError { cancelled = true } catch {}
+    return badCat && badShape && refused && partial && missingContent && empty && httpErr && nonHttp && netErr && cancelled
+}
+
+if #available(macOS 14.0, *) {
+    await checkAsync("RewriteSession invalidates stale responses and handles empty/success") {
+        let session = await MainActor.run { RewriteSession() }
+        await MainActor.run {
+            session.start {
+                try? await Task.sleep(nanoseconds: 25_000_000)
+                return "stale"
+            }
+        }
+        await Task.yield()
+        await MainActor.run { session.invalidate() }
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        let afterCancel = await MainActor.run { session.output.isEmpty && !session.isRunning && session.error == nil }
+        await MainActor.run { session.start { "   " } }
+        try? await Task.sleep(nanoseconds: 25_000_000)
+        let afterEmpty = await MainActor.run { session.error != nil && session.output.isEmpty }
+        await MainActor.run { session.start { "finished" } }
+        try? await Task.sleep(nanoseconds: 25_000_000)
+        let afterOk = await MainActor.run { session.output == "finished" && session.error == nil && !session.isRunning }
+        return afterCancel && afterEmpty && afterOk
+    }
+}
 
 print("\n\(total - failed)/\(total) checks passed")
 if failed > 0 {

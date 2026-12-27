@@ -178,6 +178,7 @@ final class RewriteTests: XCTestCase {
         XCTAssertTrue(AppleIntelligenceStatus.available.isAvailable)
     }
 
+    @available(macOS 14.0, *)
     @MainActor func testCancelledResponseCannotReappear() async throws {
         let session = RewriteSession()
         session.start {
@@ -193,6 +194,7 @@ final class RewriteTests: XCTestCase {
         XCTAssertNil(session.error)
     }
 
+    @available(macOS 14.0, *)
     @MainActor func testRetryAfterFailureAndEmptyResponse() async throws {
         let session = RewriteSession()
         session.start { "  " }

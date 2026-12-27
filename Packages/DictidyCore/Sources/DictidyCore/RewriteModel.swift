@@ -19,6 +19,22 @@ public struct RewriteModel: Identifiable, Codable, Equatable, Sendable {
         self.connectionID = connectionID
     }
 
+    /// Decode a provider-qualified selection without splitting colons inside model IDs.
+    public init?(selectionID: String) {
+        guard let separator = selectionID.firstIndex(of: ":"),
+              let provider = RewriteProvider(rawValue: String(selectionID[..<separator])) else { return nil }
+        var remainder = String(selectionID[selectionID.index(after: separator)...])
+        var connection: String?
+        if provider == .chatgpt || provider == .compatible {
+            guard let separator = remainder.firstIndex(of: ":") else { return nil }
+            connection = String(remainder[..<separator])
+            remainder = String(remainder[remainder.index(after: separator)...])
+            guard connection?.isEmpty == false else { return nil }
+        }
+        guard !remainder.isEmpty else { return nil }
+        self.init(provider: provider, modelID: remainder, displayName: remainder, connectionID: connection)
+    }
+
     public static func migratedSelection(saved: String?, legacyAnthropicID: String?) -> String {
         if let saved { return saved }
         guard let legacyAnthropicID, !legacyAnthropicID.isEmpty else { return "" }
@@ -30,8 +46,10 @@ public struct RewriteModel: Identifiable, Codable, Equatable, Sendable {
                                          configuredProviders: Set<RewriteProvider>) -> String {
         let usable = models.filter { configuredProviders.contains($0.provider) }
         if usable.contains(where: { $0.id == saved }) { return saved }
-        // Disconnecting a subscription, on-device, or shortcut provider must not silently select a separately billed API model.
-        if saved.hasPrefix("chatgpt:") || saved.hasPrefix("appleIntelligence:") || saved.hasPrefix("appleShortcuts:") {
+        // Disconnecting a subscription, on-device, shortcut, or local server provider must not
+        // silently select a separately billed API model.
+        if saved.hasPrefix("chatgpt:") || saved.hasPrefix("appleIntelligence:")
+            || saved.hasPrefix("appleShortcuts:") || saved.hasPrefix("compatible:") {
             return saved
         }
         if let sonnet = usable.first(where: { $0.provider == .anthropic && $0.modelID.contains("sonnet") }) {

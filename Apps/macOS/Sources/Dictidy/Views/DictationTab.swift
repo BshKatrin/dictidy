@@ -1,6 +1,6 @@
 import SwiftUI
 import KeyboardShortcuts
-import DictidyKit
+import DictidyCore
 
 struct DictationTab: View {
     @EnvironmentObject var state: AppState

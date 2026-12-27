@@ -2,6 +2,7 @@ import Foundation
 import Observation
 
 /// A generation check protects against transports that finish after cancellation.
+@available(macOS 14.0, iOS 17.0, *)
 @MainActor @Observable
 public final class RewriteSession {
     public private(set) var output = ""

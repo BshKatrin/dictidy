@@ -1,5 +1,5 @@
 import SwiftUI
-import DictidyKit
+import DictidyCore
 
 struct RewriteTab: View {
     var body: some View {
@@ -22,7 +22,7 @@ struct RewriteConfigurationView: View {
                     Text(state.selectedModelID.isEmpty ? "Choose a model" : "Selected model unavailable")
                         .tag(state.selectedModelID)
                 }
-                ForEach(RewriteProvider.allCases, id: \.self) { provider in
+                ForEach(RewriteProvider.supportedOnCurrentPlatform, id: \.self) { provider in
                     let models = state.availableModels.filter { $0.provider == provider }
                     if !models.isEmpty {
                         Section(provider.displayName) {
@@ -46,6 +46,9 @@ struct RewriteConfigurationView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 case .appleShortcuts:
                     Text("Runs through your macOS Shortcut. Privacy and usage limits follow the actions in that shortcut.")
+                        .font(.caption).foregroundStyle(.secondary)
+                case .compatible:
+                    Text("Uses your configured OpenAI-compatible server.")
                         .font(.caption).foregroundStyle(.secondary)
                 case .anthropic, .openai:
                     Text("Uses your \(model.provider.displayName) API key and separate API billing.")

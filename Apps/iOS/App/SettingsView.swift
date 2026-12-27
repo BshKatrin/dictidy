@@ -1,4 +1,5 @@
 import SwiftUI
+import DictidyCore
 
 struct SettingsView: View {
     @Bindable var settings: SettingsStore
@@ -12,7 +13,7 @@ struct SettingsView: View {
         Form {
             Section("Rewrite provider") {
                 Picker("Provider", selection: $settings.provider) {
-                    ForEach(RewriteProvider.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                    ForEach(RewriteProvider.supportedOnCurrentPlatform, id: \.self) { Text($0.displayName).tag($0) }
                 }
                 if settings.provider == .chatgpt {
                     ChatGPTConnectionView(settings: settings)

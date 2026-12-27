@@ -1,4 +1,5 @@
 import Foundation
+import DictidyCore
 #if canImport(FoundationModels)
 import FoundationModels
 #endif

@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import DictidyCore
 
 @MainActor @Observable
 final class SettingsStore {
@@ -31,7 +32,10 @@ final class SettingsStore {
          appleIntelligenceAvailable: @escaping () -> Bool = { AppleIntelligenceService.availability().isAvailable }) {
         self.defaults = defaults
         self.appleIntelligenceAvailable = appleIntelligenceAvailable
-        let savedProvider = RewriteProvider(rawValue: defaults.string(forKey: "provider") ?? "") ?? .anthropic
+        let decodedProvider = RewriteProvider(rawValue: defaults.string(forKey: "provider") ?? "")
+        let savedProvider = decodedProvider.flatMap {
+            RewriteProvider.supportedOnCurrentPlatform.contains($0) ? $0 : nil
+        } ?? .anthropic
         provider = savedProvider
         let savedModel = defaults.string(forKey: "model") ?? ""
         modelID = savedProvider == .appleIntelligence && savedModel.isEmpty
@@ -81,7 +85,7 @@ final class SettingsStore {
     /// Choices include each provider's manually configured model; credentials are read only on use.
     var styleModels: [RewriteModel] {
         let onDevice = appleIntelligenceAvailable() ? [AppleIntelligenceCatalog.onDeviceModel] : []
-        let configured: [RewriteModel] = RewriteProvider.allCases.compactMap { provider in
+        let configured: [RewriteModel] = RewriteProvider.supportedOnCurrentPlatform.compactMap { provider in
             guard provider != .appleIntelligence else { return nil }
             let id = provider == self.provider ? modelID : defaults.string(forKey: "model." + provider.rawValue) ?? ""
             guard !id.isEmpty else { return nil }

@@ -1,6 +1,6 @@
 import Foundation
 import KeyboardShortcuts
-import DictidyKit
+import DictidyCore
 
 /// Binds each instruction's global keyboard shortcut to a trigger callback.
 /// Shortcut names are derived from the instruction id, so they're stable across renames.

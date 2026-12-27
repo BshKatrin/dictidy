@@ -8,17 +8,14 @@ let package = Package(
         .macOS("13.3")
     ],
     dependencies: [
+        // Shared pure core (models, prompts, API clients, OAuth, diffing).
+        .package(path: "../../Packages/DictidyCore"),
         // Pinned to 1.15.0: later versions use the SwiftUI `#Preview` macro, whose macro
         // plugin ships only with full Xcode — `swift build` under Command Line Tools can't
         // expand it. 1.15.0 is the newest release without `#Preview` and has the full API we use.
         .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "1.15.0")
     ],
     targets: [
-        // Pure, dependency-free logic (models + API parsing). Unit-tested by DictidyTests.
-        .target(
-            name: "DictidyKit",
-            path: "Sources/DictidyKit"
-        ),
         // Prebuilt whisper.cpp XCFramework (local speech-to-text). Consumed as a binary target
         // because the CLT-only toolchain can't compile whisper.cpp's Metal shaders from source,
         // and the source Swift packages predate the large-v3-turbo model. The release build
@@ -29,17 +26,23 @@ let package = Package(
             url: "https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.1/whisper-v1.9.1-xcframework.zip",
             checksum: "8c3ecbe73f48b0cb9318fc3058264f951ab336fd530e82c4ccdd2298d1311a4c"
         ),
-        // The menu-bar app (UI, permissions, hotkeys). Depends on the kit.
+        // The menu-bar app (UI, permissions, hotkeys). Depends on DictidyCore.
         .executableTarget(
             name: "Dictidy",
-            dependencies: ["KeyboardShortcuts", "DictidyKit", "whisper"],
+            dependencies: [
+                "KeyboardShortcuts",
+                .product(name: "DictidyCore", package: "DictidyCore"),
+                "whisper"
+            ],
             path: "Sources/Dictidy"
         ),
         // Dependency-free test runner: `swift run DictidyTests`. Works under the Command
         // Line Tools (XCTest / swift-testing aren't fully available without full Xcode).
         .executableTarget(
             name: "DictidyTests",
-            dependencies: ["DictidyKit"],
+            dependencies: [
+                .product(name: "DictidyCore", package: "DictidyCore")
+            ],
             path: "Sources/DictidyTests"
         )
     ]

@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import DictidyKit
+import DictidyCore
 
 /// Runs user-configured macOS Shortcuts via `/usr/bin/shortcuts` for text rewriting.
 enum AppleShortcutsService {

@@ -1,4 +1,5 @@
 import SwiftUI
+import DictidyCore
 
 struct AppleIntelligenceSettings: View {
     @State private var status = AppleIntelligenceService.availability()

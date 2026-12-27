@@ -3,6 +3,9 @@ options:
   bundleIdPrefix: com.bshkatrin.dictidy.ios
   deploymentTarget:
     iOS: '18.4'
+packages:
+  DictidyCore:
+    path: ../../Packages/DictidyCore
 settings:
   base:
     SWIFT_VERSION: '5.0'
@@ -26,6 +29,7 @@ targets:
     dependencies:
       - target: DictidyTranslation
         embed: true
+      - package: DictidyCore
   DictidyTranslation:
     type: extensionkit-extension
     platform: iOS
@@ -37,12 +41,15 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Extension/Extension.entitlements
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
+    dependencies:
+      - package: DictidyCore
   DictidyTests:
     type: bundle.unit-test
     platform: iOS
     sources: [Tests]
     dependencies:
       - target: Dictidy
+      - package: DictidyCore
 schemes:
   Dictidy:
     build:

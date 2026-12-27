@@ -3,6 +3,7 @@ import Foundation
 import Security
 import XCTest
 @testable import Dictidy
+import DictidyCore
 
 /// Real loopback networking and Security.framework signatures, using only ephemeral test keys.
 final class ChatGPTPlatformTests: XCTestCase {

@@ -1,5 +1,6 @@
 import Foundation
 import Darwin
+import DictidyCore
 
 /// App and extension must never exchange the same rotating refresh token concurrently.
 final class VaultLock {

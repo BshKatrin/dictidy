@@ -1,4 +1,5 @@
 import Foundation
+import DictidyCore
 
 enum RewriteFailure: LocalizedError {
     case setup, emptySource, tooLong
@@ -45,6 +46,8 @@ struct RewriteRequest {
         case .anthropic, .openai:
             key = try CredentialStore.load(selection.provider)
             guard !key.isEmpty else { throw RewriteFailure.setup }
+        case .appleShortcuts:
+            throw RewriteFailure.modelUnavailable(selection.id)
         }
         self.accountID = accountID
         self.text = text
@@ -79,6 +82,8 @@ struct RewriteRequest {
                     text: input, systemPrompt: prompt, model: model, reasoningEffort: reasoningEffort,
                     streamTransport: { try await ChatGPTHTTP.stream($0) })
             }
+        case .appleShortcuts:
+            throw RewriteFailure.modelUnavailable(model)
         }
     }
 }

@@ -1,6 +1,6 @@
 import Foundation
 import Security
-import DictidyKit
+import DictidyCore
 
 /// Provider keys use separate accounts; the existing Anthropic account is retained unchanged.
 enum KeychainService {

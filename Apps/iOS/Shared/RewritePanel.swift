@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import TranslationUIProvider
+import DictidyCore
 
 struct RewritePanel: View {
     let source: String

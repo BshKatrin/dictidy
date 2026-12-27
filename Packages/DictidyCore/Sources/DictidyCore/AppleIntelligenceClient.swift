@@ -17,17 +17,33 @@ public enum AppleIntelligenceStatus: Equatable, Sendable {
     public var message: String {
         switch self {
         case .available:
-            return "Runs on-device with Apple Foundation Models. Fast, free, and private—no account or API key needed."
+            return "Runs on-device with Apple Foundation Models. Fast, free, and private — no account or API key needed."
         case .unsupportedOS:
+            #if os(iOS)
+            return "Requires iOS 26 or later with Apple Intelligence."
+            #else
             return "Requires macOS 26 or later with Apple Intelligence."
+            #endif
         case .deviceNotEligible:
+            #if os(iOS)
+            return "This iPhone isn't eligible for Apple Intelligence."
+            #else
             return "This Mac isn't eligible for Apple Intelligence."
+            #endif
         case .appleIntelligenceNotEnabled:
+            #if os(iOS)
+            return "Turn on Apple Intelligence in iPhone Settings → Apple Intelligence & Siri, then tap Recheck."
+            #else
             return "Turn on Apple Intelligence in System Settings → Apple Intelligence & Siri, then click Recheck."
+            #endif
         case .modelNotReady:
             return "Apple Intelligence is still downloading or preparing its on-device model. Try again shortly."
         case .unavailable(let reason):
+            #if os(iOS)
+            return reason.isEmpty ? "Apple Intelligence is currently unavailable on this iPhone." : reason
+            #else
             return reason.isEmpty ? "Apple Intelligence is currently unavailable on this Mac." : reason
+            #endif
         }
     }
 }

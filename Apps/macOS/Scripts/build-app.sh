@@ -62,7 +62,7 @@ done
 # Releases supply their tag version; source builds identify the latest changelog version as local.
 VERSION="${DICTIDY_VERSION:-}"
 if [ -z "$VERSION" ]; then
-    VERSION="$(awk '/^## \[[0-9]+\.[0-9]+\.[0-9]+\]/ { gsub(/^## \[|\].*$/, ""); print; exit }' CHANGELOG.md)"
+    VERSION="$(awk '/^## \[[0-9]+\.[0-9]+\.[0-9]+\]/ { gsub(/^## \[|\].*$/, ""); print; exit }' ../../CHANGELOG.md)"
     if [ -z "$VERSION" ]; then
         echo "ERROR: No release version found in CHANGELOG.md." >&2
         exit 1

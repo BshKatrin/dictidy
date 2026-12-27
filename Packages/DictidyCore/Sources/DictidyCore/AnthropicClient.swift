@@ -3,6 +3,7 @@ import Foundation
 public enum AnthropicError: LocalizedError, Equatable {
     case missingAPIKey
     case http(Int, String)
+    case incompleteResponse
     case emptyResponse
     case network(String)
     case decoding(String)
@@ -10,9 +11,15 @@ public enum AnthropicError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .missingAPIKey:
+            #if os(iOS)
+            return "No API key set. Open Dictidy → Settings → Rewrite provider and paste your Anthropic key."
+            #else
             return "No API key set. Open Settings → Rewrite and paste your Anthropic key."
+            #endif
         case .http(let code, let message):
             return "Anthropic API error (\(code)): \(message)"
+        case .incompleteResponse:
+            return "Claude did not finish the rewrite. Try a shorter passage or another model."
         case .emptyResponse:
             return "Claude returned an empty response."
         case .network(let message):
@@ -21,8 +28,6 @@ public enum AnthropicError: LocalizedError, Equatable {
             return "Couldn't read the response: \(message)"
         }
     }
-
-
 }
 
 /// Minimal Anthropic Messages API client over `URLSession` (there is no official
@@ -66,13 +71,20 @@ public struct AnthropicClient {
 
     /// Rewrite `text` using the given instruction (system prompt) and model.
     public func rewrite(text: String, systemPrompt: String, model: String,
-                        maxTokens: Int = 8192, timeout: TimeInterval = 60) async throws -> String {
-        let payload: [String: Any] = [
+                        maxTokens: Int = 8192, timeout: TimeInterval = 60,
+                        reasoningEffort: ReasoningEffort? = nil) async throws -> String {
+        var payload: [String: Any] = [
             "model": model,
             "max_tokens": maxTokens,
             "system": systemPrompt,
             "messages": [["role": "user", "content": text]]
         ]
+        if let reasoningEffort {
+            payload["output_config"] = ["effort": reasoningEffort.rawValue]
+            if !model.hasPrefix("claude-opus-4-5") {
+                payload["thinking"] = ["type": "adaptive"]
+            }
+        }
         let body = try JSONSerialization.data(withJSONObject: payload)
         let (data, response) = try await send(makeRequest("/v1/messages", method: "POST", body: body, timeout: timeout))
         try Self.validate(response, data)
@@ -104,12 +116,15 @@ public struct AnthropicClient {
               let content = object["content"] as? [[String: Any]] else {
             throw AnthropicError.decoding("unexpected response shape")
         }
+        guard object["stop_reason"] as? String == "end_turn" else {
+            throw AnthropicError.incompleteResponse
+        }
         let result = content
             .compactMap { block -> String? in
                 (block["type"] as? String) == "text" ? block["text"] as? String : nil
             }
             .joined()
-        guard !result.isEmpty else { throw AnthropicError.emptyResponse }
+        guard !result.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw AnthropicError.emptyResponse }
         return result
     }
 

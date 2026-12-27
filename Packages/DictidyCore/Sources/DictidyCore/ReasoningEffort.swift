@@ -3,7 +3,7 @@ import Foundation
 public enum ReasoningEffort: String, Sendable {
     case none, minimal, low, medium, high, xhigh, max
 
-    var label: String {
+    public var label: String {
         switch self {
         case .xhigh: return "Extra high"
         case .max: return "Maximum"
@@ -12,7 +12,7 @@ public enum ReasoningEffort: String, Sendable {
     }
 
     // The provider catalogs do not reliably expose the accepted effort levels.
-    static func options(provider: RewriteProvider, model: String) -> [Self] {
+    public static func options(provider: RewriteProvider, model: String) -> [Self] {
         let trimmed = model.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let id = trimmed.hasPrefix("ft:") ? String(trimmed.split(separator: ":").dropFirst().first ?? "") : trimmed
         let standard: [Self] = [.low, .medium, .high]
@@ -24,7 +24,7 @@ public enum ReasoningEffort: String, Sendable {
         }
 
         switch provider {
-        case .appleIntelligence, .compatible:
+        case .appleIntelligence, .appleShortcuts, .compatible:
             return []
         case .anthropic:
             if matches("claude-opus-4-5") { return standard }

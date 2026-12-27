@@ -1,4 +1,5 @@
 import SwiftUI
+import DictidyCore
 
 struct CompatibleServerSettings: View {
     @Bindable var settings: SettingsStore

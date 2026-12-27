@@ -1,6 +1,6 @@
 import Foundation
 import Network
-import DictidyKit
+import DictidyCore
 
 /// A short-lived loopback listener bound specifically to 127.0.0.1, never all interfaces.
 @MainActor

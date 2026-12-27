@@ -1,5 +1,6 @@
 import SafariServices
 import SwiftUI
+import DictidyCore
 
 struct ChatGPTConnectionView: View {
     @Bindable var settings: SettingsStore

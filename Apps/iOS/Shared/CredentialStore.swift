@@ -1,5 +1,6 @@
 import Foundation
 import Security
+import DictidyCore
 
 /// Shared access group is expanded at build time, so signed devices use the team's prefix.
 enum CredentialStore {

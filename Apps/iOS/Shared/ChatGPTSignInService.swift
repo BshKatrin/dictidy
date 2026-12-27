@@ -2,6 +2,7 @@ import Foundation
 import Combine
 import CryptoKit
 import Security
+import DictidyCore
 
 struct ChatGPTAccount: Codable, Identifiable, Equatable {
     let clientID: String

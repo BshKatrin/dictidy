@@ -1,6 +1,6 @@
 import SwiftUI
 import KeyboardShortcuts
-import DictidyKit
+import DictidyCore
 
 /// Master-detail editor: the instruction list on the left, the selected instruction's editor on the
 /// right, so selecting a row never reflows the layout. Each instruction has a name, a system prompt,
@@ -196,7 +196,7 @@ private struct InstructionModelPicker: View {
                 if overrideUnavailable, let id = modelOverrideID {
                     Text("Unavailable · \(id)").tag(Optional(id)).disabled(true)
                 }
-                ForEach(RewriteProvider.allCases, id: \.self) { provider in
+                ForEach(RewriteProvider.supportedOnCurrentPlatform, id: \.self) { provider in
                     let models = state.availableModels.filter { $0.provider == provider }
                     if !models.isEmpty {
                         Section(provider.displayName) {

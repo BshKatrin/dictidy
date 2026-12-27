@@ -1,5 +1,5 @@
 import Foundation
-import DictidyKit
+import DictidyCore
 
 private func streamTransport(_ body: String, status: Int = 200) -> ChatGPTClient.StreamTransport {
     { _ in

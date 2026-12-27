@@ -1,5 +1,5 @@
 import SwiftUI
-import DictidyKit
+import DictidyCore
 
 struct MenuBarContent: View {
     @EnvironmentObject var state: AppState

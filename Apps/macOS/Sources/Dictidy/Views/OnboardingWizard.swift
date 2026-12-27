@@ -1,6 +1,6 @@
 import SwiftUI
 import KeyboardShortcuts
-import DictidyKit
+import DictidyCore
 
 // First-run onboarding wizard for Dictidy.
 //

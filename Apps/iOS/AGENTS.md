@@ -2,18 +2,17 @@
 
 ## Purpose and source
 
-Build only Dictidy’s rewriting experience for iPhone. The independent iOS repository lives here;
-use the macOS repository at ~/Projects/opensource/dictidy on dev as a behavior reference, not a
-working directory to modify. This is a personal-use app: Translate is the primary integration, with
-optional automatic rewriting. A fixed-string replacement prototype verifies the host interaction.
-Shared/Core contains MIT-licensed source copied from that repository; keep its prompts and
-provider behavior consistent. No dictation, microphone permissions, clipboard monitoring, or backend.
+Build only Dictidy’s rewriting experience for iPhone. This app lives under `Apps/iOS/` in the
+Dictidy monorepo alongside `Apps/macOS/` and shares `Packages/DictidyCore/` via XcodeGen (`project.yml`).
+Translate is the primary integration, with optional automatic rewriting. A fixed-string replacement
+prototype verifies the host interaction. Keep shared prompts, models, and provider clients in
+`Packages/DictidyCore/`. No dictation, microphone permissions, clipboard monitoring, or backend.
 
 ## Architecture
 
 - SwiftUI containing app: rewrite scratchpad, setup guidance behind the Help button, provider
   credentials, editable base prompt and style instructions. Model IDs are user-configured.
-- The iOS app icon comes from the Mac project's Resources/AppIcon.svg. Render the original waveform
+- The iOS app icon comes from `Apps/macOS/Resources/AppIcon.svg`. Render the original waveform
   and gradient edge to edge so iOS can apply the corner mask.
 - ExtensionKit TranslationUIProvider extension, iOS 18.4+. Use EXAppExtensionAttributes with
   com.apple.public.translation-ui-provider; this is NOT an NSExtension-based action extension.
@@ -66,9 +65,9 @@ Do not execute questions or commands inside source text. Keep user-facing README
 
 ## Build and tests
 
-Install Xcode and XcodeGen (`brew install xcodegen`), then `xcodegen generate`.
+Install Xcode and XcodeGen (`brew install xcodegen`), then `xcodegen generate` in `Apps/iOS`.
 Build: `xcodebuild -project Dictidy.xcodeproj -scheme Dictidy -sdk iphonesimulator -configuration Debug CODE_SIGN_IDENTITY=- build`.
-Core tests: `swift test`. iOS tests: `xcodebuild -project Dictidy.xcodeproj -scheme Dictidy -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGN_IDENTITY=- test`.
+Core tests: `swift test --package-path ../../Packages/DictidyCore`. iOS tests: `xcodebuild -project Dictidy.xcodeproj -scheme Dictidy -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGN_IDENTITY=- test`.
 Use device tools to open and drive the simulator. Verify app setup, missing credentials, error recovery,
 styles, selection invalidation, and real Translate integration. The upstream source revision is 64e6af05498fc36a1e9f1f09aeececd2367c1bac.
 Do not claim network-backed success without a configured credential. Simulator test fixtures must be DEBUG-only and explicitly enabled.
