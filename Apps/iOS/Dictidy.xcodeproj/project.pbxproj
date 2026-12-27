@@ -1,0 +1,756 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0104732F99E0EBF8FF6D2225 /* CompatibleServerConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA091B1CC7699D6D672028D1 /* CompatibleServerConfiguration.swift */; };
+		03AD9C1A7E5FC50AE2FC9BC7 /* ChatGPTKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CE8168D608F4F009178831E /* ChatGPTKeychain.swift */; };
+		06901266DBF325B3CD107CCA /* AppleIntelligenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 630902C8AF09224D8658313E /* AppleIntelligenceService.swift */; };
+		08EE596858CC3BE7CE2B3AFA /* ReasoningEffort.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CE5C4815AF473BF685CA194 /* ReasoningEffort.swift */; };
+		0B39853F09632E665A0902B8 /* AnthropicClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D78D48D89F78296E14241E /* AnthropicClient.swift */; };
+		10FB4581D8F42005E1BFC5A2 /* ChatGPTHTTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2509ED73B30A0144598D3F40 /* ChatGPTHTTP.swift */; };
+		157954E7062DFB5F7965AA96 /* ChatGPTKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CE8168D608F4F009178831E /* ChatGPTKeychain.swift */; };
+		1692EE19489FBA07A16A7D93 /* RewriteProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC9AD5E131F04727292E9F2 /* RewriteProvider.swift */; };
+		1739DD900CE68809659E1C6F /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D890BAF26A87087D923E4021 /* SettingsStore.swift */; };
+		18AF9D9F615B677DEB8FF293 /* ChatGPTCallbackServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3984DE330DA6183BA87FDC26 /* ChatGPTCallbackServer.swift */; };
+		2BCE9FEB24BAE5EEDD046FA8 /* ChatGPTPlatformTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5672976B944C44B3D29415D3 /* ChatGPTPlatformTests.swift */; };
+		2BE7AF9CB50CE7F162348EA2 /* ChatGPTTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B149C077B2423B3031E27BB2 /* ChatGPTTests.swift */; };
+		2C88DAFD25162C78E75ED774 /* ReasoningEffort.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CE5C4815AF473BF685CA194 /* ReasoningEffort.swift */; };
+		2F0DF4F95F9B264D161AF465 /* Instruction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2D64CD6AE489E8A4A99FD4 /* Instruction.swift */; };
+		2F47DDB46DB1784982480A2B /* AnthropicModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FDEAED68C12813EF22A218 /* AnthropicModel.swift */; };
+		3DD4A7AF7ABD2CD1FB5AA764 /* ChatGPTConnectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0553D5555816F0694835FC9C /* ChatGPTConnectionView.swift */; };
+		3EA8B38E6DC1CA3C93962C38 /* ChatGPTCallbackServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3984DE330DA6183BA87FDC26 /* ChatGPTCallbackServer.swift */; };
+		3F4E4B22A82D364A13B46DE9 /* RewriteConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB9BA114B312F6D702FFCA8E /* RewriteConfiguration.swift */; };
+		43CA8BB763DB1B6832E48466 /* CompatibleServerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBF84C0F942101D97A9AF0DD /* CompatibleServerClient.swift */; };
+		44D614BFF552873399A8EADB /* ChatGPTClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B036A1BB5E96939BADC0090 /* ChatGPTClient.swift */; };
+		46AF4F3E63DC7AA03332E3B2 /* RewriteConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB9BA114B312F6D702FFCA8E /* RewriteConfiguration.swift */; };
+		4A2C0C4951C084A30A44B968 /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 413CCF7B8325B1E1834759CE /* CredentialStore.swift */; };
+		4DE27A584109B70FCBC7B4A0 /* RewriteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B58D594A0E8B34399A494CF /* RewriteTests.swift */; };
+		4FF9180B8CAAC2B2F909E9C5 /* RewriteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E44E23736E748D3E315F3B7 /* RewriteService.swift */; };
+		53B4664897B36D98872BACB5 /* RewritePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F16240E5CBD591EED86A664 /* RewritePanel.swift */; };
+		58FE001FDBA4EB64559F585F /* AppleIntelligenceClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E922C2CF489BC13B81869EFC /* AppleIntelligenceClient.swift */; };
+		5E674B455E55B42B53E3EC49 /* CompatibleServerHTTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFC7CD1C337C0ECE2C000076 /* CompatibleServerHTTP.swift */; };
+		5F156AF55C3B5249D32ECC90 /* RewriteSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EB7F72D7C81FAB1CA21EED2 /* RewriteSession.swift */; };
+		6252CD8936FB0CB2D8331C55 /* CompatibleServerHTTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFC7CD1C337C0ECE2C000076 /* CompatibleServerHTTP.swift */; };
+		63C10F828F4913705088D3D1 /* RewriteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B5E5699B7141D04B8DCD5D /* RewriteModel.swift */; };
+		66593D3E2181AF6445422629 /* RewriteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E44E23736E748D3E315F3B7 /* RewriteService.swift */; };
+		66EE43242E45B8AC7580F9E8 /* CompatibleServerSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFB9A290D9CA843F25F16BF /* CompatibleServerSettings.swift */; };
+		6ABCC9FD7A15EDDB3DAE43EF /* RewriteSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EB7F72D7C81FAB1CA21EED2 /* RewriteSession.swift */; };
+		6DB8378D1E667F742FCB78A0 /* ChatGPTOAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E0AFD21189795693BE8B44B /* ChatGPTOAuth.swift */; };
+		6E5DD34CA319B04D3D479158 /* TranslationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FFF51FDD4276BACD2302C27 /* TranslationProvider.swift */; };
+		700F6ED0E220383AC3432694 /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 413CCF7B8325B1E1834759CE /* CredentialStore.swift */; };
+		70392CC863F271809D2DD621 /* ChatGPTOAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E0AFD21189795693BE8B44B /* ChatGPTOAuth.swift */; };
+		7227B7961766BF3A4EB0E6AB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 941B225FD638473B6EC59BA6 /* Assets.xcassets */; };
+		76689D101DF9E0EEB5B35652 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 727604BD0F65C2976E66B3A4 /* SettingsView.swift */; };
+		7A4B7B48FE9CD20DB11535C9 /* VaultLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E705EB9A8B449A5AD139D4 /* VaultLock.swift */; };
+		7A82A0ADFC29FF4C8978475A /* ChatGPTSignInService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 582B60F108FFF24A3FDDBF34 /* ChatGPTSignInService.swift */; };
+		7FCFF5A88E74A981B85B2FB0 /* DictidyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D41991A5321800E3F12295C /* DictidyApp.swift */; };
+		8337B24FB9EA3506F86EADA9 /* VaultLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E705EB9A8B449A5AD139D4 /* VaultLock.swift */; };
+		8A67F89EDB813988B7DA7F4D /* Instruction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2D64CD6AE489E8A4A99FD4 /* Instruction.swift */; };
+		8F362C1B5E87562334810AB0 /* CompatibleServerConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA091B1CC7699D6D672028D1 /* CompatibleServerConfiguration.swift */; };
+		90E1F9561A85232E5398198A /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D890BAF26A87087D923E4021 /* SettingsStore.swift */; };
+		95D846F427D81FE7AB6F2468 /* AnthropicModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FDEAED68C12813EF22A218 /* AnthropicModel.swift */; };
+		96AEC78D901584C8EE352229 /* RewriteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B5E5699B7141D04B8DCD5D /* RewriteModel.swift */; };
+		A02557BDDDD2D94C097216C5 /* RewriteProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC9AD5E131F04727292E9F2 /* RewriteProvider.swift */; };
+		A9D2960463C9ABB805A0E56C /* OpenAIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB88873B68E677824CF7ED99 /* OpenAIClient.swift */; };
+		A9F35766BE8ABAC1364BFAB4 /* AppleIntelligenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 630902C8AF09224D8658313E /* AppleIntelligenceService.swift */; };
+		AB5468D9111685346B5CA726 /* AppleIntelligenceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65CF2664FB4FF2146CB8E537 /* AppleIntelligenceSettings.swift */; };
+		B408618FDC51C68CE16D5A9A /* AnthropicClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D78D48D89F78296E14241E /* AnthropicClient.swift */; };
+		B4D0043312170B9F39D9EC25 /* WordDiff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603FC1A28F87FCC16AC3BE36 /* WordDiff.swift */; };
+		BAE0B0BF6361793F39554F5B /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D03DBA827FF4C061407C4EBF /* SettingsTests.swift */; };
+		BF019D7CBD67D35C8FD7B967 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = EFDAE40A4DEA6260D3129A4D /* PrivacyInfo.xcprivacy */; };
+		C60FDA5F497AD0101B79C6B3 /* OpenAIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB88873B68E677824CF7ED99 /* OpenAIClient.swift */; };
+		C94B712977013430BF44C522 /* ChatGPTClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B036A1BB5E96939BADC0090 /* ChatGPTClient.swift */; };
+		DC02651CA1A162FBB52AEC48 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = EFDAE40A4DEA6260D3129A4D /* PrivacyInfo.xcprivacy */; };
+		DDC6F01E023CCBAC2064E446 /* RewritePrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA5A1685A2BB750C48D3BB8 /* RewritePrompt.swift */; };
+		E6F978C556C59F99C394BC70 /* WordDiff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603FC1A28F87FCC16AC3BE36 /* WordDiff.swift */; };
+		F2426E8F7A13938EE6F9FC2F /* CompatibleServerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBF84C0F942101D97A9AF0DD /* CompatibleServerClient.swift */; };
+		F31D3E6AD66009D00BEE9357 /* RewritePrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA5A1685A2BB750C48D3BB8 /* RewritePrompt.swift */; };
+		F8158D6D63E5F64FD11EDC35 /* ChatGPTSignInService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 582B60F108FFF24A3FDDBF34 /* ChatGPTSignInService.swift */; };
+		F8BC37804151970F7755247C /* AppleIntelligenceClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E922C2CF489BC13B81869EFC /* AppleIntelligenceClient.swift */; };
+		F98ED035F0398D36BAA8F1B6 /* ChatGPTHTTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2509ED73B30A0144598D3F40 /* ChatGPTHTTP.swift */; };
+		FAD9FE379AE38B31BE0C77DD /* DictidyTranslation.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = 89A24C2C730D9CC7495A56CA /* DictidyTranslation.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FF25ACD1453948373BC0D238 /* RewritePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F16240E5CBD591EED86A664 /* RewritePanel.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		E24F6A942392F59613FB25DA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1E79AB251D8E4E42F3AF971D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 55A6FD199A4C8B839C31B5A5;
+			remoteInfo = Dictidy;
+		};
+		E40D590853BDCA7B09D7E48F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1E79AB251D8E4E42F3AF971D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C92F272405DEBE2AD419F23E;
+			remoteInfo = DictidyTranslation;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		DB2BC9266447E7B0DBA99667 /* Embed ExtensionKit Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(EXTENSIONS_FOLDER_PATH)";
+			dstSubfolderSpec = 16;
+			files = (
+				FAD9FE379AE38B31BE0C77DD /* DictidyTranslation.appex in Embed ExtensionKit Extensions */,
+			);
+			name = "Embed ExtensionKit Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0553D5555816F0694835FC9C /* ChatGPTConnectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTConnectionView.swift; sourceTree = "<group>"; };
+		0EB7F72D7C81FAB1CA21EED2 /* RewriteSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteSession.swift; sourceTree = "<group>"; };
+		12D78D48D89F78296E14241E /* AnthropicClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnthropicClient.swift; sourceTree = "<group>"; };
+		2509ED73B30A0144598D3F40 /* ChatGPTHTTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTHTTP.swift; sourceTree = "<group>"; };
+		27F6055D7F3EDBF185177C37 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		2CE8168D608F4F009178831E /* ChatGPTKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTKeychain.swift; sourceTree = "<group>"; };
+		38FDEAED68C12813EF22A218 /* AnthropicModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnthropicModel.swift; sourceTree = "<group>"; };
+		3984DE330DA6183BA87FDC26 /* ChatGPTCallbackServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTCallbackServer.swift; sourceTree = "<group>"; };
+		3CE5C4815AF473BF685CA194 /* ReasoningEffort.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReasoningEffort.swift; sourceTree = "<group>"; };
+		413CCF7B8325B1E1834759CE /* CredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialStore.swift; sourceTree = "<group>"; };
+		5672976B944C44B3D29415D3 /* ChatGPTPlatformTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTPlatformTests.swift; sourceTree = "<group>"; };
+		582B60F108FFF24A3FDDBF34 /* ChatGPTSignInService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTSignInService.swift; sourceTree = "<group>"; };
+		5E44E23736E748D3E315F3B7 /* RewriteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteService.swift; sourceTree = "<group>"; };
+		603FC1A28F87FCC16AC3BE36 /* WordDiff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordDiff.swift; sourceTree = "<group>"; };
+		630902C8AF09224D8658313E /* AppleIntelligenceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleIntelligenceService.swift; sourceTree = "<group>"; };
+		65CF2664FB4FF2146CB8E537 /* AppleIntelligenceSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleIntelligenceSettings.swift; sourceTree = "<group>"; };
+		6B036A1BB5E96939BADC0090 /* ChatGPTClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTClient.swift; sourceTree = "<group>"; };
+		6B58D594A0E8B34399A494CF /* RewriteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteTests.swift; sourceTree = "<group>"; };
+		6C19CE7A2A3FA2220540AF73 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		6E0AFD21189795693BE8B44B /* ChatGPTOAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTOAuth.swift; sourceTree = "<group>"; };
+		6EA9F09CDF91F6B986B34558 /* Dictidy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Dictidy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		727604BD0F65C2976E66B3A4 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		7CA5A1685A2BB750C48D3BB8 /* RewritePrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewritePrompt.swift; sourceTree = "<group>"; };
+		89A24C2C730D9CC7495A56CA /* DictidyTranslation.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = DictidyTranslation.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8F16240E5CBD591EED86A664 /* RewritePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewritePanel.swift; sourceTree = "<group>"; };
+		8FFF51FDD4276BACD2302C27 /* TranslationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationProvider.swift; sourceTree = "<group>"; };
+		941B225FD638473B6EC59BA6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9D41991A5321800E3F12295C /* DictidyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictidyApp.swift; sourceTree = "<group>"; };
+		A1E705EB9A8B449A5AD139D4 /* VaultLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultLock.swift; sourceTree = "<group>"; };
+		AB2D64CD6AE489E8A4A99FD4 /* Instruction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Instruction.swift; sourceTree = "<group>"; };
+		AF42036E88D348486F30C110 /* DictidyTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DictidyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B149C077B2423B3031E27BB2 /* ChatGPTTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTTests.swift; sourceTree = "<group>"; };
+		B2B5E5699B7141D04B8DCD5D /* RewriteModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteModel.swift; sourceTree = "<group>"; };
+		B8D4E1F71934EA6781286D0F /* Extension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Extension.entitlements; sourceTree = "<group>"; };
+		C19AF620650DBD19D49AB635 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		CAFB9A290D9CA843F25F16BF /* CompatibleServerSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibleServerSettings.swift; sourceTree = "<group>"; };
+		CB88873B68E677824CF7ED99 /* OpenAIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIClient.swift; sourceTree = "<group>"; };
+		D03DBA827FF4C061407C4EBF /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
+		D890BAF26A87087D923E4021 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
+		DAC9AD5E131F04727292E9F2 /* RewriteProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteProvider.swift; sourceTree = "<group>"; };
+		E922C2CF489BC13B81869EFC /* AppleIntelligenceClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleIntelligenceClient.swift; sourceTree = "<group>"; };
+		EB9BA114B312F6D702FFCA8E /* RewriteConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewriteConfiguration.swift; sourceTree = "<group>"; };
+		EFDAE40A4DEA6260D3129A4D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		FA091B1CC7699D6D672028D1 /* CompatibleServerConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibleServerConfiguration.swift; sourceTree = "<group>"; };
+		FBF84C0F942101D97A9AF0DD /* CompatibleServerClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibleServerClient.swift; sourceTree = "<group>"; };
+		FFC7CD1C337C0ECE2C000076 /* CompatibleServerHTTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibleServerHTTP.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		54D37D2F9817D81BB1781AD8 = {
+			isa = PBXGroup;
+			children = (
+				E58B5AA81BC1ACB79782980D /* App */,
+				DBC722B24BD3B1605C238F93 /* Extension */,
+				7B787C42781142CE2BCE1FC3 /* Shared */,
+				F4462EB708B0E26A7DDFA767 /* Tests */,
+				99C61B12E74E262413CFE557 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7B787C42781142CE2BCE1FC3 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				630902C8AF09224D8658313E /* AppleIntelligenceService.swift */,
+				3984DE330DA6183BA87FDC26 /* ChatGPTCallbackServer.swift */,
+				2509ED73B30A0144598D3F40 /* ChatGPTHTTP.swift */,
+				2CE8168D608F4F009178831E /* ChatGPTKeychain.swift */,
+				582B60F108FFF24A3FDDBF34 /* ChatGPTSignInService.swift */,
+				FFC7CD1C337C0ECE2C000076 /* CompatibleServerHTTP.swift */,
+				413CCF7B8325B1E1834759CE /* CredentialStore.swift */,
+				EFDAE40A4DEA6260D3129A4D /* PrivacyInfo.xcprivacy */,
+				8F16240E5CBD591EED86A664 /* RewritePanel.swift */,
+				5E44E23736E748D3E315F3B7 /* RewriteService.swift */,
+				D890BAF26A87087D923E4021 /* SettingsStore.swift */,
+				A1E705EB9A8B449A5AD139D4 /* VaultLock.swift */,
+				B211157EF3CD8BDF38B05B36 /* Core */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		99C61B12E74E262413CFE557 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6EA9F09CDF91F6B986B34558 /* Dictidy.app */,
+				AF42036E88D348486F30C110 /* DictidyTests.xctest */,
+				89A24C2C730D9CC7495A56CA /* DictidyTranslation.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B211157EF3CD8BDF38B05B36 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				12D78D48D89F78296E14241E /* AnthropicClient.swift */,
+				38FDEAED68C12813EF22A218 /* AnthropicModel.swift */,
+				E922C2CF489BC13B81869EFC /* AppleIntelligenceClient.swift */,
+				6B036A1BB5E96939BADC0090 /* ChatGPTClient.swift */,
+				6E0AFD21189795693BE8B44B /* ChatGPTOAuth.swift */,
+				FBF84C0F942101D97A9AF0DD /* CompatibleServerClient.swift */,
+				FA091B1CC7699D6D672028D1 /* CompatibleServerConfiguration.swift */,
+				AB2D64CD6AE489E8A4A99FD4 /* Instruction.swift */,
+				CB88873B68E677824CF7ED99 /* OpenAIClient.swift */,
+				3CE5C4815AF473BF685CA194 /* ReasoningEffort.swift */,
+				EB9BA114B312F6D702FFCA8E /* RewriteConfiguration.swift */,
+				B2B5E5699B7141D04B8DCD5D /* RewriteModel.swift */,
+				7CA5A1685A2BB750C48D3BB8 /* RewritePrompt.swift */,
+				DAC9AD5E131F04727292E9F2 /* RewriteProvider.swift */,
+				0EB7F72D7C81FAB1CA21EED2 /* RewriteSession.swift */,
+				603FC1A28F87FCC16AC3BE36 /* WordDiff.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		DBC722B24BD3B1605C238F93 /* Extension */ = {
+			isa = PBXGroup;
+			children = (
+				B8D4E1F71934EA6781286D0F /* Extension.entitlements */,
+				27F6055D7F3EDBF185177C37 /* Info.plist */,
+				8FFF51FDD4276BACD2302C27 /* TranslationProvider.swift */,
+			);
+			path = Extension;
+			sourceTree = "<group>";
+		};
+		E58B5AA81BC1ACB79782980D /* App */ = {
+			isa = PBXGroup;
+			children = (
+				6C19CE7A2A3FA2220540AF73 /* App.entitlements */,
+				65CF2664FB4FF2146CB8E537 /* AppleIntelligenceSettings.swift */,
+				941B225FD638473B6EC59BA6 /* Assets.xcassets */,
+				0553D5555816F0694835FC9C /* ChatGPTConnectionView.swift */,
+				CAFB9A290D9CA843F25F16BF /* CompatibleServerSettings.swift */,
+				9D41991A5321800E3F12295C /* DictidyApp.swift */,
+				C19AF620650DBD19D49AB635 /* Info.plist */,
+				727604BD0F65C2976E66B3A4 /* SettingsView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		F4462EB708B0E26A7DDFA767 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				5672976B944C44B3D29415D3 /* ChatGPTPlatformTests.swift */,
+				B149C077B2423B3031E27BB2 /* ChatGPTTests.swift */,
+				6B58D594A0E8B34399A494CF /* RewriteTests.swift */,
+				D03DBA827FF4C061407C4EBF /* SettingsTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		55A6FD199A4C8B839C31B5A5 /* Dictidy */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E045946007CC2FFAF4D9865F /* Build configuration list for PBXNativeTarget "Dictidy" */;
+			buildPhases = (
+				923B20BF78EE98A7DAAF2DFC /* Sources */,
+				EC87A522D8A6B5D32A92E63B /* Resources */,
+				DB2BC9266447E7B0DBA99667 /* Embed ExtensionKit Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BAADBA78F64928B369B2CC70 /* PBXTargetDependency */,
+			);
+			name = Dictidy;
+			packageProductDependencies = (
+			);
+			productName = Dictidy;
+			productReference = 6EA9F09CDF91F6B986B34558 /* Dictidy.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7AC695DCED72A268843579D3 /* DictidyTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0BE2427DBEBD3AB48B4109C3 /* Build configuration list for PBXNativeTarget "DictidyTests" */;
+			buildPhases = (
+				C3062B0D8D84CD725B4F1433 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CB5F5D1BDD10E4F96A9DA83B /* PBXTargetDependency */,
+			);
+			name = DictidyTests;
+			packageProductDependencies = (
+			);
+			productName = DictidyTests;
+			productReference = AF42036E88D348486F30C110 /* DictidyTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		C92F272405DEBE2AD419F23E /* DictidyTranslation */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7126DEA295D761AFE61DDED4 /* Build configuration list for PBXNativeTarget "DictidyTranslation" */;
+			buildPhases = (
+				1435D0FD86B1814842B36E9A /* Sources */,
+				9DDF3AE18931C3FE415375BB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DictidyTranslation;
+			packageProductDependencies = (
+			);
+			productName = DictidyTranslation;
+			productReference = 89A24C2C730D9CC7495A56CA /* DictidyTranslation.appex */;
+			productType = "com.apple.product-type.extensionkit-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1E79AB251D8E4E42F3AF971D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					55A6FD199A4C8B839C31B5A5 = {
+						ProvisioningStyle = Automatic;
+					};
+					7AC695DCED72A268843579D3 = {
+						ProvisioningStyle = Automatic;
+					};
+					C92F272405DEBE2AD419F23E = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 0B6A02FD0BC0F3E00018A92D /* Build configuration list for PBXProject "Dictidy" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 54D37D2F9817D81BB1781AD8;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 99C61B12E74E262413CFE557 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				55A6FD199A4C8B839C31B5A5 /* Dictidy */,
+				C92F272405DEBE2AD419F23E /* DictidyTranslation */,
+				7AC695DCED72A268843579D3 /* DictidyTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9DDF3AE18931C3FE415375BB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DC02651CA1A162FBB52AEC48 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EC87A522D8A6B5D32A92E63B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7227B7961766BF3A4EB0E6AB /* Assets.xcassets in Resources */,
+				BF019D7CBD67D35C8FD7B967 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1435D0FD86B1814842B36E9A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0B39853F09632E665A0902B8 /* AnthropicClient.swift in Sources */,
+				2F47DDB46DB1784982480A2B /* AnthropicModel.swift in Sources */,
+				58FE001FDBA4EB64559F585F /* AppleIntelligenceClient.swift in Sources */,
+				06901266DBF325B3CD107CCA /* AppleIntelligenceService.swift in Sources */,
+				18AF9D9F615B677DEB8FF293 /* ChatGPTCallbackServer.swift in Sources */,
+				C94B712977013430BF44C522 /* ChatGPTClient.swift in Sources */,
+				F98ED035F0398D36BAA8F1B6 /* ChatGPTHTTP.swift in Sources */,
+				03AD9C1A7E5FC50AE2FC9BC7 /* ChatGPTKeychain.swift in Sources */,
+				6DB8378D1E667F742FCB78A0 /* ChatGPTOAuth.swift in Sources */,
+				F8158D6D63E5F64FD11EDC35 /* ChatGPTSignInService.swift in Sources */,
+				F2426E8F7A13938EE6F9FC2F /* CompatibleServerClient.swift in Sources */,
+				8F362C1B5E87562334810AB0 /* CompatibleServerConfiguration.swift in Sources */,
+				5E674B455E55B42B53E3EC49 /* CompatibleServerHTTP.swift in Sources */,
+				4A2C0C4951C084A30A44B968 /* CredentialStore.swift in Sources */,
+				2F0DF4F95F9B264D161AF465 /* Instruction.swift in Sources */,
+				A9D2960463C9ABB805A0E56C /* OpenAIClient.swift in Sources */,
+				2C88DAFD25162C78E75ED774 /* ReasoningEffort.swift in Sources */,
+				3F4E4B22A82D364A13B46DE9 /* RewriteConfiguration.swift in Sources */,
+				63C10F828F4913705088D3D1 /* RewriteModel.swift in Sources */,
+				FF25ACD1453948373BC0D238 /* RewritePanel.swift in Sources */,
+				F31D3E6AD66009D00BEE9357 /* RewritePrompt.swift in Sources */,
+				1692EE19489FBA07A16A7D93 /* RewriteProvider.swift in Sources */,
+				4FF9180B8CAAC2B2F909E9C5 /* RewriteService.swift in Sources */,
+				6ABCC9FD7A15EDDB3DAE43EF /* RewriteSession.swift in Sources */,
+				1739DD900CE68809659E1C6F /* SettingsStore.swift in Sources */,
+				6E5DD34CA319B04D3D479158 /* TranslationProvider.swift in Sources */,
+				7A4B7B48FE9CD20DB11535C9 /* VaultLock.swift in Sources */,
+				B4D0043312170B9F39D9EC25 /* WordDiff.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		923B20BF78EE98A7DAAF2DFC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B408618FDC51C68CE16D5A9A /* AnthropicClient.swift in Sources */,
+				95D846F427D81FE7AB6F2468 /* AnthropicModel.swift in Sources */,
+				F8BC37804151970F7755247C /* AppleIntelligenceClient.swift in Sources */,
+				A9F35766BE8ABAC1364BFAB4 /* AppleIntelligenceService.swift in Sources */,
+				AB5468D9111685346B5CA726 /* AppleIntelligenceSettings.swift in Sources */,
+				3EA8B38E6DC1CA3C93962C38 /* ChatGPTCallbackServer.swift in Sources */,
+				44D614BFF552873399A8EADB /* ChatGPTClient.swift in Sources */,
+				3DD4A7AF7ABD2CD1FB5AA764 /* ChatGPTConnectionView.swift in Sources */,
+				10FB4581D8F42005E1BFC5A2 /* ChatGPTHTTP.swift in Sources */,
+				157954E7062DFB5F7965AA96 /* ChatGPTKeychain.swift in Sources */,
+				70392CC863F271809D2DD621 /* ChatGPTOAuth.swift in Sources */,
+				7A82A0ADFC29FF4C8978475A /* ChatGPTSignInService.swift in Sources */,
+				43CA8BB763DB1B6832E48466 /* CompatibleServerClient.swift in Sources */,
+				0104732F99E0EBF8FF6D2225 /* CompatibleServerConfiguration.swift in Sources */,
+				6252CD8936FB0CB2D8331C55 /* CompatibleServerHTTP.swift in Sources */,
+				66EE43242E45B8AC7580F9E8 /* CompatibleServerSettings.swift in Sources */,
+				700F6ED0E220383AC3432694 /* CredentialStore.swift in Sources */,
+				7FCFF5A88E74A981B85B2FB0 /* DictidyApp.swift in Sources */,
+				8A67F89EDB813988B7DA7F4D /* Instruction.swift in Sources */,
+				C60FDA5F497AD0101B79C6B3 /* OpenAIClient.swift in Sources */,
+				08EE596858CC3BE7CE2B3AFA /* ReasoningEffort.swift in Sources */,
+				46AF4F3E63DC7AA03332E3B2 /* RewriteConfiguration.swift in Sources */,
+				96AEC78D901584C8EE352229 /* RewriteModel.swift in Sources */,
+				53B4664897B36D98872BACB5 /* RewritePanel.swift in Sources */,
+				DDC6F01E023CCBAC2064E446 /* RewritePrompt.swift in Sources */,
+				A02557BDDDD2D94C097216C5 /* RewriteProvider.swift in Sources */,
+				66593D3E2181AF6445422629 /* RewriteService.swift in Sources */,
+				5F156AF55C3B5249D32ECC90 /* RewriteSession.swift in Sources */,
+				90E1F9561A85232E5398198A /* SettingsStore.swift in Sources */,
+				76689D101DF9E0EEB5B35652 /* SettingsView.swift in Sources */,
+				8337B24FB9EA3506F86EADA9 /* VaultLock.swift in Sources */,
+				E6F978C556C59F99C394BC70 /* WordDiff.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C3062B0D8D84CD725B4F1433 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2BCE9FEB24BAE5EEDD046FA8 /* ChatGPTPlatformTests.swift in Sources */,
+				2BE7AF9CB50CE7F162348EA2 /* ChatGPTTests.swift in Sources */,
+				4DE27A584109B70FCBC7B4A0 /* RewriteTests.swift in Sources */,
+				BAE0B0BF6361793F39554F5B /* SettingsTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BAADBA78F64928B369B2CC70 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C92F272405DEBE2AD419F23E /* DictidyTranslation */;
+			targetProxy = E40D590853BDCA7B09D7E48F /* PBXContainerItemProxy */;
+		};
+		CB5F5D1BDD10E4F96A9DA83B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 55A6FD199A4C8B839C31B5A5 /* Dictidy */;
+			targetProxy = E24F6A942392F59613FB25DA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		037C292245AB7D9E98A416F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		207DADA13493FA5C1667071E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bshkatrin.dictidy.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		2DE582E78F20FC1CEA456214 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		574F21D2F213DA097E5C58D3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Extension/Extension.entitlements;
+				INFOPLIST_FILE = Extension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bshkatrin.dictidy.ios.translation;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		65007EBB3A2806E56F5ACF59 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Extension/Extension.entitlements;
+				INFOPLIST_FILE = Extension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bshkatrin.dictidy.ios.translation;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6BD5ECC6BC346B45C0548F93 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bshkatrin.dictidy.ios.DictidyTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Dictidy.app/Dictidy";
+			};
+			name = Release;
+		};
+		D6FD7EF36BA37753589CB462 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bshkatrin.dictidy.ios.DictidyTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Dictidy.app/Dictidy";
+			};
+			name = Debug;
+		};
+		E0CAC2161DB1AA21EA959FCB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bshkatrin.dictidy.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0B6A02FD0BC0F3E00018A92D /* Build configuration list for PBXProject "Dictidy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2DE582E78F20FC1CEA456214 /* Debug */,
+				037C292245AB7D9E98A416F2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		0BE2427DBEBD3AB48B4109C3 /* Build configuration list for PBXNativeTarget "DictidyTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D6FD7EF36BA37753589CB462 /* Debug */,
+				6BD5ECC6BC346B45C0548F93 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7126DEA295D761AFE61DDED4 /* Build configuration list for PBXNativeTarget "DictidyTranslation" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				65007EBB3A2806E56F5ACF59 /* Debug */,
+				574F21D2F213DA097E5C58D3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E045946007CC2FFAF4D9865F /* Build configuration list for PBXNativeTarget "Dictidy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				207DADA13493FA5C1667071E /* Debug */,
+				E0CAC2161DB1AA21EA959FCB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1E79AB251D8E4E42F3AF971D /* Project object */;
+}
