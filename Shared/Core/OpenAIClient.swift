@@ -11,7 +11,7 @@ public enum OpenAIError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .missingAPIKey: return "No OpenAI API key set. Open Settings → Rewrite and add your key."
+        case .missingAPIKey: return "No OpenAI API key set. Open Dictidy → Settings → Rewrite provider and add your key."
         case .http(let code, let message): return "OpenAI API error (\(code)): \(message)"
         case .network(let message): return "Network error: \(message)"
         case .decoding(let message): return "Couldn't read the OpenAI response: \(message)"

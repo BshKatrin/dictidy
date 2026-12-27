@@ -83,7 +83,7 @@ final class ChatGPTSignInService: ObservableObject {
             ["invalid_grant", "refresh_token_expired", "refresh_token_invalidated", "refresh_token_reused"].contains(code)
         }
         var errorDescription: String? {
-            needsSignIn ? "Your ChatGPT session has ended. Continue with ChatGPT in Settings → Rewrite to reconnect."
+            needsSignIn ? "Your ChatGPT session has ended. Continue with ChatGPT in Dictidy → Settings → Rewrite provider to reconnect."
                 : "ChatGPT sign-in failed (\(status), \(code)). Try connecting again."
         }
     }

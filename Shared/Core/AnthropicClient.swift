@@ -11,7 +11,7 @@ public enum AnthropicError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .missingAPIKey:
-            return "No API key set. Open Settings → Rewrite and paste your Anthropic key."
+            return "No API key set. Open Dictidy → Settings → Rewrite provider and paste your Anthropic key."
         case .http(let code, let message):
             return "Anthropic API error (\(code)): \(message)"
         case .incompleteResponse:

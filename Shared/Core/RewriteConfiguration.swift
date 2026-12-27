@@ -7,9 +7,9 @@ public enum RewriteConfigurationError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .defaultModelUnavailable:
-            return "Choose a default model in Settings → Rewrite, or set a model for this instruction in Settings → Instructions."
+            return "Choose a default model in Dictidy → Settings → Rewrite provider, or set a model for this style in Dictidy → Settings → Writing styles."
         case .modelUnavailable(let id):
-            return "The selected model (\(id)) is unavailable. Check its connection or refresh models in Settings → Rewrite. You can also choose another model or Use default for this instruction in Settings → Instructions."
+            return "The selected model (\(id)) is unavailable. Check its connection or refresh models in Dictidy → Settings → Rewrite provider. You can also choose another model or Use default for this style in Dictidy → Settings → Writing styles."
         }
     }
 }
