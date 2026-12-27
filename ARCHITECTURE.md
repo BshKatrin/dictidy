@@ -20,12 +20,14 @@ Sources/
 
 - **`DictidyKit`** has no platform dependencies — `Instruction`, `RewriteModel`, `RewriteConfiguration`,
   `RewriteProvider`, `AnthropicModel`, `AnthropicClient`, `OpenAIClient` (both clients have injectable
-  transports so request/error paths are testable), `HistoryEntry`, and `WordDiff`. This is where testable logic goes.
+  transports so request/error paths are testable), `ChatGPTClient`, `ChatGPTOAuth`,
+  `AppleIntelligenceClient`, `AppleShortcutsClient`, `HistoryEntry`, and `WordDiff`. This is where testable logic goes.
 - **`Services`** wrap the OS: `AccessibilityPermissions`, `MicrophonePermissions`, `KeychainService`,
   `RewriteService` (the ⌘C-capture / ⌘V-paste dance), `ShortcutsRegistry` (global hotkeys),
   `DictationService` (`AVAudioEngine` → 16 kHz mono), `WhisperEngine`/`WhisperModelStore`,
   `ModelStatus` (speech model download state), `LaunchAtLogin`,
-  `ChatGPTSignInService` / `ChatGPTCallbackServer` / `ChatGPTHTTP`, and `Updater`.
+  `ChatGPTSignInService` / `ChatGPTCallbackServer` / `ChatGPTHTTP`,
+  `AppleIntelligenceService`, `AppleShortcutsService`, and `Updater`.
 - **`AppState`** owns published state, seeds defaults, drives the menu-bar icon animation counters,
   and orchestrates the flows below.
 
@@ -83,6 +85,18 @@ The manual acceptance checklist is in [CHATGPT_TESTING.md](docs/CHATGPT_TESTING.
 **Anthropic protocol:** `GET /v1/models` supplies the live Claude catalog; `POST /v1/messages` sends
 the same combined rules as `system` and source text as one user message. Each API key is sent only to
 its provider’s fixed HTTPS host.
+
+**Apple Intelligence (on-device):** `AppleIntelligenceService` wraps Apple's `FoundationModels`
+framework behind `#if canImport(FoundationModels)` and `@available(macOS 26.0, *)` (so macOS 15 CI
+builds still succeed). When available, it exposes `Apple Intelligence · On-Device` using
+`SystemLanguageModel(useCase: .general, guardrails: .permissiveContentTransformations)` and a fresh
+`LanguageModelSession` per rewrite.
+
+**Apple Shortcuts:** `AppleShortcutsService` lists installed macOS Shortcuts via `/usr/bin/shortcuts list`
+and runs user-selected shortcuts via `/usr/bin/shortcuts run <name> --input-path ... --output-path ... --output-type public.utf8-plain-text`
+using private temporary files (avoiding pipe deadlocks) with cancellation and timeout handling. Users can
+point a shortcut at Shortcuts' built-in `Use Model → ChatGPT` (or Private Cloud Compute / On-Device)
+action and choose it as the default model or per-instruction override.
 
 **Dictation** (tap a hotkey): `DictationService` captures mic audio as 16 kHz mono in memory →
 `WhisperEngine` transcribes on-device → the transcript is pasted (Dictate) or first cleaned through the

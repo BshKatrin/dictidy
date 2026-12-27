@@ -8,8 +8,9 @@
 Dictidy is a free, open-source macOS menu-bar app for voice dictation and text rewriting.
 
 Select text in any app, press a hotkey, and Dictidy rewrites it in place. Or press a dictation hotkey,
-speak, and Dictidy pastes the transcript at your cursor. Rewriting uses your ChatGPT plan or an
-Anthropic or OpenAI API key. Speech-to-text always runs on your Mac.
+speak, and Dictidy pastes the transcript at your cursor. Rewriting supports on-device Apple Intelligence
+(macOS 26+), macOS Apple Shortcuts (for example using Shortcuts' Use Model → ChatGPT action), your
+ChatGPT plan, or an Anthropic / OpenAI API key. Speech-to-text always runs on your Mac.
 
 **Quick links:** [Install](#install) | [First launch](#first-launch) | [Use Dictidy](#use-dictidy) | [Privacy](#privacy-and-storage) | [Build from source](#build-from-source)
 
@@ -23,7 +24,8 @@ Anthropic or OpenAI API key. Speech-to-text always runs on your Mac.
 
 - Apple Silicon Mac
 - macOS 13.3 or later
-- For rewriting: an eligible ChatGPT Plus or Pro subscription, an
+- For rewriting: on-device **Apple Intelligence** (macOS 26+), a macOS **Apple Shortcut** (such as one
+  using **Use Model → ChatGPT**), an eligible ChatGPT Plus or Pro subscription, an
   [Anthropic API key](https://console.anthropic.com/settings/keys), or an
   [OpenAI API key](https://platform.openai.com/api-keys). ChatGPT plan access is currently in preview.
 - For dictation: about 1.6 GB for the local Whisper speech model
@@ -91,6 +93,16 @@ You can reopen setup anytime from **Settings -> General -> Run Setup Again...**.
 with the cleanup instruction's selected model. If cleanup has no instruction, or that instruction
 uses an unavailable default model, it pastes the raw transcript instead. An unavailable explicit
 model override blocks recording until you change it.
+
+### Use Apple Intelligence (on-device) or Apple Shortcuts
+
+- **Apple Intelligence (On-Device):** On macOS 26+ with Apple Intelligence enabled, `Apple Intelligence · On-Device`
+  appears automatically in **Settings -> Rewrite -> Default model** (and in per-instruction model overrides).
+  It runs locally via Apple's `FoundationModels` framework with no account, API key, or network request.
+- **Apple Shortcuts:** In **Settings -> Rewrite -> Apple Shortcuts**, add any macOS Shortcut to expose it as a
+  model in Dictidy. To route rewrites through Apple's Shortcuts **ChatGPT** extension (or Private Cloud Compute /
+  On-Device), create a shortcut containing the **Use Model** action with **Shortcut Input** as the prompt, click
+  **Reload**, add the shortcut, and select it as your default model or an instruction override.
 
 ### Connect a ChatGPT subscription
 
