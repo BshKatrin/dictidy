@@ -25,6 +25,10 @@ final class AppState: ObservableObject {
     @Published var refreshingProviders: Set<RewriteProvider> = []
     @Published var hasAnthropicAPIKey = false { didSet { updateSetupPulse() } }
     @Published var hasOpenAIAPIKey = false { didSet { updateSetupPulse() } }
+    @Published private(set) var appleIntelligenceStatus: AppleIntelligenceStatus = .unsupportedOS { didSet { updateSetupPulse() } }
+    @Published private(set) var enabledShortcuts: [String] = [] { didSet { updateSetupPulse() } }
+    @Published private(set) var installedShortcuts: [String] = []
+    @Published private(set) var loadingInstalledShortcuts = false
     @Published var launchAtLogin: Bool = false
     @Published var isWorking: Bool = false {
         didSet {
@@ -157,12 +161,17 @@ final class AppState: ObservableObject {
         static let dictationCleanupInstruction = "dictationCleanupInstruction"
         static let baseSystemPrompt = "baseSystemPrompt"
         static let instructionDefaultsRevision = "instructionDefaultsRevision"
+        static let enabledShortcuts = "enabledAppleShortcuts"
     }
 
     init() {
         loadPersisted()
         hasAnthropicAPIKey = KeychainService.exists(provider: .anthropic)
         hasOpenAIAPIKey = KeychainService.exists(provider: .openai)
+        appleIntelligenceStatus = AppleIntelligenceService.availability()
+        models.removeAll { $0.provider == .appleIntelligence || $0.provider == .appleShortcuts }
+        models.append(contentsOf: AppleIntelligenceCatalog.models(for: appleIntelligenceStatus))
+        models.append(contentsOf: AppleShortcutsClient.models(from: enabledShortcuts))
         chatGPTObservation = chatGPT.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
         chatGPT.onConnectionChanged = { [weak self] in self?.chatGPTConnectionChanged() }
         if !availableModels.isEmpty || configuredProviders.isEmpty { reconcileModelSelection() }
@@ -199,12 +208,17 @@ final class AppState: ObservableObject {
         switch provider {
         case .anthropic: return hasAnthropicAPIKey
         case .openai: return hasOpenAIAPIKey
-        case .chatgpt: return false
+        case .chatgpt, .appleIntelligence, .appleShortcuts: return false
         }
     }
 
     func isConfigured(_ provider: RewriteProvider) -> Bool {
-        provider == .chatgpt ? chatGPT.isConnected : hasAPIKey(for: provider)
+        switch provider {
+        case .anthropic, .openai: return hasAPIKey(for: provider)
+        case .chatgpt: return chatGPT.isConnected
+        case .appleIntelligence: return appleIntelligenceStatus.isAvailable
+        case .appleShortcuts: return !enabledShortcuts.isEmpty
+        }
     }
 
     var configuredProviders: Set<RewriteProvider> {
@@ -393,6 +407,13 @@ final class AppState: ObservableObject {
                 if !(error is CancellationError) { modelErrors[.chatgpt] = error.localizedDescription }
                 throw error
             }
+        case .appleIntelligence:
+            return try await AppleIntelligenceService.rewrite(
+                text: userText, systemPrompt: configuration.systemPrompt)
+        case .appleShortcuts:
+            return try await AppleShortcutsClient.rewrite(
+                shortcutName: model.modelID, text: userText, systemPrompt: configuration.systemPrompt,
+                runner: { try await AppleShortcutsService.run(shortcutName: $0, prompt: $1) })
         }
     }
 
@@ -785,9 +806,19 @@ final class AppState: ObservableObject {
     }
 
     func refreshModels(for provider: RewriteProvider) async {
+        if provider == .appleIntelligence {
+            refreshAppleIntelligence()
+            return
+        }
         guard isConfigured(provider) else {
-            modelErrors[provider] = provider == .chatgpt ? ChatGPTError.notConnected.localizedDescription
-                : "Add your \(provider.displayName) API key first."
+            switch provider {
+            case .chatgpt:
+                modelErrors[provider] = ChatGPTError.notConnected.localizedDescription
+            case .appleShortcuts:
+                modelErrors[provider] = AppleShortcutsError.notConfigured.localizedDescription
+            case .anthropic, .openai, .appleIntelligence:
+                modelErrors[provider] = "Add your \(provider.displayName) API key first."
+            }
             return
         }
         let token = UUID()
@@ -814,6 +845,11 @@ final class AppState: ObservableObject {
                     try await ChatGPTClient(accessToken: accessToken, connectionID: accountID,
                                            transport: { try await ChatGPTHTTP.session.data(for: $0) }).listModels()
                 }
+            case .appleIntelligence:
+                appleIntelligenceStatus = AppleIntelligenceService.availability()
+                list = AppleIntelligenceCatalog.models(for: appleIntelligenceStatus)
+            case .appleShortcuts:
+                list = AppleShortcutsClient.models(from: enabledShortcuts)
             }
             guard refreshTokens[provider] == token, isConfigured(provider) else { return }
             models.removeAll { $0.provider == provider }
@@ -826,6 +862,49 @@ final class AppState: ObservableObject {
             guard refreshTokens[provider] == token, isConfigured(provider) else { return }
             modelErrors[provider] = error.localizedDescription
         }
+    }
+
+    func refreshAppleIntelligence() {
+        appleIntelligenceStatus = AppleIntelligenceService.availability()
+        models.removeAll { $0.provider == .appleIntelligence }
+        models.append(contentsOf: AppleIntelligenceCatalog.models(for: appleIntelligenceStatus))
+        modelErrors[.appleIntelligence] = nil
+        persistModels()
+        reconcileModelSelection()
+    }
+
+    func loadInstalledShortcuts() async {
+        guard !loadingInstalledShortcuts else { return }
+        loadingInstalledShortcuts = true
+        modelErrors[.appleShortcuts] = nil
+        defer { loadingInstalledShortcuts = false }
+        do {
+            installedShortcuts = try await AppleShortcutsService.listInstalledShortcuts()
+        } catch {
+            modelErrors[.appleShortcuts] = error.localizedDescription
+        }
+    }
+
+    func addEnabledShortcut(_ name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !enabledShortcuts.contains(trimmed) else { return }
+        enabledShortcuts.append(trimmed)
+        defaults.set(enabledShortcuts, forKey: Keys.enabledShortcuts)
+        syncAppleShortcutsModels()
+    }
+
+    func removeEnabledShortcut(_ name: String) {
+        enabledShortcuts.removeAll { $0 == name }
+        defaults.set(enabledShortcuts, forKey: Keys.enabledShortcuts)
+        syncAppleShortcutsModels()
+    }
+
+    private func syncAppleShortcutsModels() {
+        models.removeAll { $0.provider == .appleShortcuts }
+        models.append(contentsOf: AppleShortcutsClient.models(from: enabledShortcuts))
+        modelErrors[.appleShortcuts] = nil
+        persistModels()
+        reconcileModelSelection()
     }
 
     private func chatGPTConnectionChanged() {
@@ -982,7 +1061,7 @@ final class AppState: ObservableObject {
         if modelsLastFetched[.anthropic] == nil {
             modelsLastFetched[.anthropic] = defaults.object(forKey: "modelsLastFetched") as? Date
         }
-
+        enabledShortcuts = defaults.stringArray(forKey: Keys.enabledShortcuts) ?? []
     }
 
     /// One-time defaults upgrade. Retire untouched presets and introduce Rewrite without replacing

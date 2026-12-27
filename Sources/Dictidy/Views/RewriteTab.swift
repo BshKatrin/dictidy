@@ -7,18 +7,15 @@ struct RewriteTab: View {
     }
 }
 
-/// Shared by Settings and onboarding: account connections and keys, one model selection.
+/// Shared by Settings and onboarding: model selection and provider setup.
 struct RewriteConfigurationView: View {
     @EnvironmentObject var state: AppState
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Connect your ChatGPT plan or add an Anthropic or OpenAI API key. Then choose your default model.")
+            Text("Use on-device Apple Intelligence, an Apple Shortcut, your ChatGPT plan, or an Anthropic / OpenAI API key. Then choose your default model.")
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-
-            ChatGPTConnectionRow(connection: state.chatGPT)
-            Divider()
 
             Picker("Default model", selection: $state.selectedModelID) {
                 if !state.availableModels.contains(where: { $0.id == state.selectedModelID }) {
@@ -37,14 +34,23 @@ struct RewriteConfigurationView: View {
             .pickerStyle(.menu)
             .disabled(state.availableModels.isEmpty)
 
-            if state.selectedModel?.provider == .chatgpt {
-                HStack {
-                    Text("Using ChatGPT plan").font(.caption)
-                    Link("Manage usage", destination: ChatGPTSignInService.usageURL).font(.caption)
+            if let model = state.selectedModel {
+                switch model.provider {
+                case .chatgpt:
+                    HStack {
+                        Text("Using ChatGPT plan").font(.caption)
+                        Link("Manage usage", destination: ChatGPTSignInService.usageURL).font(.caption)
+                    }
+                case .appleIntelligence:
+                    Text("Runs on-device with Apple Intelligence. Free, offline, no account required.")
+                        .font(.caption).foregroundStyle(.secondary)
+                case .appleShortcuts:
+                    Text("Runs through your macOS Shortcut. Privacy and usage limits follow the actions in that shortcut.")
+                        .font(.caption).foregroundStyle(.secondary)
+                case .anthropic, .openai:
+                    Text("Uses your \(model.provider.displayName) API key and separate API billing.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
-            } else if let model = state.selectedModel {
-                Text("Uses your \(model.provider.displayName) API key and separate API billing.")
-                    .font(.caption).foregroundStyle(.secondary)
             }
 
             Text("Instructions use this model unless you choose an override in Settings → Instructions.")
@@ -60,17 +66,129 @@ struct RewriteConfigurationView: View {
             }
 
             if state.availableModels.isEmpty {
-                Text(state.configuredProviders.isEmpty ? "Connect ChatGPT or save an API key to load models." : "No models loaded yet. Refresh Models to try again.")
+                Text(state.configuredProviders.isEmpty ? "Set up a provider below to load models." : "No models loaded yet. Refresh Models to try again.")
                     .font(.callout).foregroundStyle(.secondary)
             }
+            Divider()
+            AppleIntelligenceRow()
+            Divider()
+            AppleShortcutsRow()
+            Divider()
+            ChatGPTConnectionRow(connection: state.chatGPT)
             Divider()
             ForEach(RewriteProvider.apiKeyProviders, id: \.self) { provider in
                 ProviderKeyRow(provider: provider)
                 Divider()
             }
-            Text("Selected text is sent to the provider of the model you choose. ChatGPT plan models use your plan or permitted ChatGPT credits. API-key models use separate API billing. Voice transcription runs on your Mac.")
+            Text("Selected text is sent only to the provider of the model you choose. Apple Intelligence runs on-device. Apple Shortcuts runs your selected macOS Shortcut. ChatGPT plan models use your plan or permitted ChatGPT credits. API-key models use separate API billing. Voice transcription runs on your Mac.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+private struct AppleIntelligenceRow: View {
+    @EnvironmentObject var state: AppState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Apple Intelligence (On-Device)").font(.headline)
+                if state.appleIntelligenceStatus.isAvailable {
+                    StatusBadge(.ready, label: "Available")
+                } else {
+                    StatusBadge(.actionNeeded, label: "Unavailable")
+                }
+                Spacer()
+                if !state.appleIntelligenceStatus.isAvailable {
+                    Button("Recheck") { state.refreshAppleIntelligence() }
+                }
+            }
+            Text(state.appleIntelligenceStatus.message)
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+private struct AppleShortcutsRow: View {
+    @EnvironmentObject var state: AppState
+    private var operationInProgress: Bool { state.isWorking || state.isRecording }
+
+    private var availableToAdd: [String] {
+        state.installedShortcuts.filter { !state.enabledShortcuts.contains($0) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Apple Shortcuts").font(.headline)
+                if state.loadingInstalledShortcuts {
+                    StatusBadge(.working, label: "Loading…")
+                } else if !state.enabledShortcuts.isEmpty {
+                    let count = state.enabledShortcuts.count
+                    StatusBadge(.ready, label: count == 1 ? "1 shortcut" : "\(count) shortcuts")
+                }
+            }
+            Text("Route rewrites through any macOS Shortcut—for example using Shortcuts' Use Model → ChatGPT action. Each added shortcut appears in the model picker above.")
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if !state.enabledShortcuts.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(state.enabledShortcuts, id: \.self) { name in
+                        HStack {
+                            Text(name).font(.callout)
+                            Spacer()
+                            Button("Remove") { state.removeEnabledShortcut(name) }
+                                .disabled(operationInProgress)
+                        }
+                    }
+                }
+            }
+
+            HStack {
+                Menu("Add shortcut…") {
+                    if availableToAdd.isEmpty {
+                        Text(state.installedShortcuts.isEmpty ? "No shortcuts found — click Reload" : "All installed shortcuts added")
+                    } else {
+                        ForEach(availableToAdd, id: \.self) { name in
+                            Button(name) { state.addEnabledShortcut(name) }
+                        }
+                    }
+                }
+                .disabled(state.loadingInstalledShortcuts || operationInProgress)
+
+                Button("Reload") {
+                    Task { await state.loadInstalledShortcuts() }
+                }
+                .disabled(state.loadingInstalledShortcuts)
+
+                Spacer()
+
+                Button("Open Shortcuts") { AppleShortcutsService.openShortcutsApp() }
+            }
+
+            DisclosureGroup("How to set up a ChatGPT shortcut") {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("1. Click Open Shortcuts and create a new shortcut (for example, Dictidy ChatGPT).")
+                    Text("2. Add the Use Model action, pick ChatGPT (or Private Cloud Compute / On-Device), and set its prompt to Shortcut Input.")
+                    Text("3. Return here, click Reload, add the shortcut above, and select it as your Default model or an instruction override.")
+                }
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+            }
+            .font(.caption)
+
+            if let error = state.modelErrors[.appleShortcuts] {
+                Text(error).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .task {
+            if state.installedShortcuts.isEmpty {
+                await state.loadInstalledShortcuts()
+            }
         }
     }
 }
