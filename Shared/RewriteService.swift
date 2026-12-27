@@ -37,6 +37,8 @@ struct RewriteRequest {
         case .chatgpt:
             guard accountID != nil else { throw ChatGPTError.notConnected }
             key = ""
+        case .appleIntelligence:
+            key = ""
         case .compatible:
             guard let compatibleServer else { throw CompatibleServerError.invalidAddress }
             key = try CredentialStore.loadCompatibleToken(for: compatibleServer)
@@ -61,6 +63,8 @@ struct RewriteRequest {
         case .openai:
             return try await OpenAIClient(apiKey: key).rewrite(
                 text: input, systemPrompt: prompt, model: model, reasoningEffort: reasoningEffort)
+        case .appleIntelligence:
+            return try await AppleIntelligenceService.rewrite(text: input, systemPrompt: prompt)
         case .compatible:
             guard let compatibleServer else { throw CompatibleServerError.invalidAddress }
             let client = CompatibleServerClient(configuration: compatibleServer, token: key) {

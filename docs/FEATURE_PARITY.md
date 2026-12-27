@@ -19,6 +19,8 @@ Scope follows this repository's AGENTS.md: bring the rewriting experience to iPh
 | Rewrite again with another instruction | Existing style picker and Rewrite / Try again |
 | Cancel, failure recovery, incomplete-response protection | Existing generation-checked session and provider validation |
 | Per-instruction hotkeys, menu bar, accessibility paste and clipboard restoration | Replaced by iOS Translate selection and explicit replacement |
+| Apple Intelligence (on-device `FoundationModels`) | Supported on iOS 26+ (provider and per-style override); degrades cleanly on older iOS or ineligible devices |
+| Apple Shortcuts provider (`shortcuts run`) | macOS-only: iOS does not provide `/usr/bin/shortcuts` or background subprocess execution inside apps or Translate extensions |
 | Launch at login, app updater, permissions for Mac automation | Mac-only system integration |
 | Whisper dictation, model downloads, audio controls, Dictate + Clean | Explicitly outside iOS scope |
 | Persistent history, history deletion/undo, copy/paste last saved result | Explicitly outside iOS scope; current result remains available until invalidated |

@@ -29,6 +29,10 @@ For a self-hosted model, pick **Local / custom server** and enter its OpenAI-com
 tap **Load models** or enter the model ID. For a server on your local network, use **Load models**
 from Dictidy and allow Local Network access if iOS asks. Use an address your iPhone can reach.
 
+On iPhones running iOS 26 or later with Apple Intelligence enabled, pick **Apple Intelligence** to
+rewrite locally on-device with Apple’s Foundation Models — no account, API key, or network call
+needed.
+
 Text is sent when you tap Rewrite, or when the sheet opens if you enable automatic rewriting.
 ChatGPT connections use your eligible subscription’s sharing allowance. API-key connections are billed by the provider. Credentials are stored in the iPhone Keychain. Dictidy does not keep a rewrite history or run its own server.
 

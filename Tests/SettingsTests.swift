@@ -86,5 +86,32 @@ final class SettingsTests: XCTestCase {
         settings.modelID = "gpt-6-sol"
         XCTAssertNil(settings.reasoningEffort)
     }
+
+    @MainActor func testAppleIntelligenceProviderAndStyleOverride() throws {
+        let name = "dictidy-test-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let available = SettingsStore(defaults: defaults, appleIntelligenceAvailable: { true })
+        available.provider = .openai
+        available.modelID = "gpt-4.1"
+        XCTAssertTrue(available.styleModels.contains(AppleIntelligenceCatalog.onDeviceModel))
+        available.provider = .appleIntelligence
+        XCTAssertEqual(available.modelID, AppleIntelligenceCatalog.onDeviceModel.modelID)
+        XCTAssertEqual(try available.resolvedModel(for: Instruction.defaults[0]), AppleIntelligenceCatalog.onDeviceModel)
+        available.provider = .openai
+        XCTAssertEqual(available.modelID, "gpt-4.1")
+
+        let overrideStyle = Instruction(
+            name: "Private",
+            systemPrompt: "Clean up.",
+            modelOverrideID: AppleIntelligenceCatalog.onDeviceModel.id
+        )
+        XCTAssertEqual(try available.resolvedModel(for: overrideStyle).provider, .appleIntelligence)
+
+        let unavailable = SettingsStore(defaults: defaults, appleIntelligenceAvailable: { false })
+        XCTAssertFalse(unavailable.styleModels.contains(AppleIntelligenceCatalog.onDeviceModel))
+        unavailable.provider = .appleIntelligence
+        XCTAssertEqual(try unavailable.resolvedModel(for: Instruction.defaults[0]), AppleIntelligenceCatalog.onDeviceModel)
+    }
 }
 #endif

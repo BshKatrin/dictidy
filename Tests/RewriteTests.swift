@@ -23,6 +23,7 @@ final class RewriteTests: XCTestCase {
         for model in [
             RewriteModel(provider: .openai, modelID: "ft:gpt-4.1:custom", displayName: "ft:gpt-4.1:custom"),
             RewriteModel(provider: .chatgpt, modelID: "gpt-test", displayName: "gpt-test", connectionID: "account"),
+            RewriteModel(provider: .appleIntelligence, modelID: "on-device", displayName: "on-device"),
             RewriteModel(provider: .compatible, modelID: "local/model:tag", displayName: "local/model:tag", connectionID: "server")
         ] {
             XCTAssertEqual(RewriteModel(selectionID: model.id), model)
@@ -152,6 +153,29 @@ final class RewriteTests: XCTestCase {
         XCTAssertThrowsError(try RewriteConfiguration(instruction: instruction, defaultModelID: "anthropic:model",
             models: [RewriteModel(provider: .anthropic, modelID: "model", displayName: "Model")],
             configuredProviders: [.anthropic], baseSystemPrompt: "base"))
+    }
+
+    func testAppleIntelligenceCatalogAndIsolation() throws {
+        XCTAssertEqual(AppleIntelligenceCatalog.models(for: .available), [AppleIntelligenceCatalog.onDeviceModel])
+        XCTAssertEqual(AppleIntelligenceCatalog.models(for: .appleIntelligenceNotEnabled), [])
+        XCTAssertEqual(AppleIntelligenceCatalog.onDeviceModel.id, "appleIntelligence:on-device")
+        XCTAssertEqual(AppleIntelligenceCatalog.onDeviceModel.label, "Apple Intelligence · On-Device")
+        XCTAssertEqual(try AppleIntelligenceCatalog.validateOutput("  Clean text.\n"), "Clean text.")
+        XCTAssertThrowsError(try AppleIntelligenceCatalog.validateOutput("   \n ")) { error in
+            XCTAssertEqual(error as? AppleIntelligenceError, .emptyResponse)
+        }
+        let paidModel = RewriteModel(provider: .openai, modelID: "gpt-4.1", displayName: "gpt-4.1")
+        XCTAssertEqual(
+            RewriteModel.resolvedSelection(
+                AppleIntelligenceCatalog.onDeviceModel.id,
+                models: [paidModel],
+                configuredProviders: [.openai]
+            ),
+            AppleIntelligenceCatalog.onDeviceModel.id
+        )
+        XCTAssertTrue(ReasoningEffort.options(provider: .appleIntelligence, model: "on-device").isEmpty)
+        XCTAssertFalse(AppleIntelligenceStatus.deviceNotEligible.isAvailable)
+        XCTAssertTrue(AppleIntelligenceStatus.available.isAvailable)
     }
 
     @MainActor func testCancelledResponseCannotReappear() async throws {

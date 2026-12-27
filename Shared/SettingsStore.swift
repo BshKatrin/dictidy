@@ -5,11 +5,16 @@ import Observation
 final class SettingsStore {
     nonisolated static let group = "group.com.bshkatrin.dictidy.ios"
     private let defaults: UserDefaults
+    private let appleIntelligenceAvailable: () -> Bool
     var provider: RewriteProvider {
         didSet {
             guard provider != oldValue else { return }
             defaults.set(modelID, forKey: "model." + oldValue.rawValue)
-            modelID = defaults.string(forKey: "model." + provider.rawValue) ?? ""
+            if provider == .appleIntelligence {
+                modelID = AppleIntelligenceCatalog.onDeviceModel.modelID
+            } else {
+                modelID = defaults.string(forKey: "model." + provider.rawValue) ?? ""
+            }
             persist()
         }
     }
@@ -22,10 +27,15 @@ final class SettingsStore {
     private(set) var discoveredModels: [RewriteModel]
     var autoRewrite: Bool { didSet { persist() } }
 
-    init(defaults: UserDefaults = UserDefaults(suiteName: group)!) {
+    init(defaults: UserDefaults = UserDefaults(suiteName: group)!,
+         appleIntelligenceAvailable: @escaping () -> Bool = { AppleIntelligenceService.availability().isAvailable }) {
         self.defaults = defaults
-        provider = RewriteProvider(rawValue: defaults.string(forKey: "provider") ?? "") ?? .anthropic
-        modelID = defaults.string(forKey: "model") ?? ""
+        self.appleIntelligenceAvailable = appleIntelligenceAvailable
+        let savedProvider = RewriteProvider(rawValue: defaults.string(forKey: "provider") ?? "") ?? .anthropic
+        provider = savedProvider
+        let savedModel = defaults.string(forKey: "model") ?? ""
+        modelID = savedProvider == .appleIntelligence && savedModel.isEmpty
+            ? AppleIntelligenceCatalog.onDeviceModel.modelID : savedModel
         compatibleServer = defaults.data(forKey: "compatibleServer").flatMap {
             try? JSONDecoder().decode(CompatibleServerConfiguration.self, from: $0)
         }
@@ -70,7 +80,9 @@ final class SettingsStore {
 
     /// Choices include each provider's manually configured model; credentials are read only on use.
     var styleModels: [RewriteModel] {
+        let onDevice = appleIntelligenceAvailable() ? [AppleIntelligenceCatalog.onDeviceModel] : []
         let configured: [RewriteModel] = RewriteProvider.allCases.compactMap { provider in
+            guard provider != .appleIntelligence else { return nil }
             let id = provider == self.provider ? modelID : defaults.string(forKey: "model." + provider.rawValue) ?? ""
             guard !id.isEmpty else { return nil }
             let connection: String?
@@ -82,10 +94,11 @@ final class SettingsStore {
             if (provider == .chatgpt || provider == .compatible), connection == nil { return nil }
             return RewriteModel(provider: provider, modelID: id, displayName: id, connectionID: connection)
         }
-        let catalog = discoveredModels.filter { model in
+        let catalog = onDevice + discoveredModels.filter { model in
             switch model.provider {
             case .chatgpt: return model.connectionID == defaults.string(forKey: "chatgpt.selectedAccount")
             case .compatible: return model.connectionID == compatibleServer?.id.uuidString
+            case .appleIntelligence: return false
             default: return true
             }
         }
@@ -111,6 +124,9 @@ final class SettingsStore {
                 throw RewriteFailure.modelUnavailable(override)
             }
             return model
+        }
+        if provider == .appleIntelligence {
+            return AppleIntelligenceCatalog.onDeviceModel
         }
         guard let model = styleModels.first(where: { $0.provider == provider && $0.modelID == modelID }) else {
             throw RewriteFailure.setup

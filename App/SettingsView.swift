@@ -16,6 +16,8 @@ struct SettingsView: View {
                 }
                 if settings.provider == .chatgpt {
                     ChatGPTConnectionView(settings: settings)
+                } else if settings.provider == .appleIntelligence {
+                    AppleIntelligenceSettings()
                 } else if settings.provider == .compatible {
                     CompatibleServerSettings(settings: settings)
                 } else {

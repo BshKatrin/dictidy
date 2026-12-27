@@ -46,8 +46,8 @@ public struct RewriteModel: Identifiable, Codable, Equatable, Sendable {
                                          configuredProviders: Set<RewriteProvider>) -> String {
         let usable = models.filter { configuredProviders.contains($0.provider) }
         if usable.contains(where: { $0.id == saved }) { return saved }
-        // Disconnecting a subscription must not silently select a separately billed API model.
-        if saved.hasPrefix("chatgpt:") { return saved }
+        // Disconnecting a subscription or on-device provider must not silently select a separately billed API model.
+        if saved.hasPrefix("chatgpt:") || saved.hasPrefix("appleIntelligence:") { return saved }
         if let sonnet = usable.first(where: { $0.provider == .anthropic && $0.modelID.contains("sonnet") }) {
             return sonnet.id
         }

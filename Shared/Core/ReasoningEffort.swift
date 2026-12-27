@@ -24,7 +24,7 @@ public enum ReasoningEffort: String, Sendable {
         }
 
         switch provider {
-        case .compatible:
+        case .appleIntelligence, .compatible:
             return []
         case .anthropic:
             if matches("claude-opus-4-5") { return standard }
