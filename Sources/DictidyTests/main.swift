@@ -384,10 +384,17 @@ await expectAnthropicError("non-UTF8 error body → .http with fallback message"
 }, where: { if case .http(500, let msg) = $0 { return msg == "unknown error" }; return false })
 
 print("Online providers and selection")
-check("providers include a distinct ChatGPT plan connection", RewriteProvider.allCases == [.anthropic, .openai, .chatgpt]
+check("providers include ChatGPT plan, Apple Intelligence, and Apple Shortcuts",
+      RewriteProvider.allCases == [.anthropic, .openai, .chatgpt, .appleIntelligence, .appleShortcuts]
       && RewriteProvider.apiKeyProviders == [.anthropic, .openai]
       && RewriteProvider.chatgpt.displayName == "ChatGPT plan" && RewriteProvider.chatgpt.keyURL == nil
-      && RewriteProvider.chatgpt.apiHost == "api.openai.com")
+      && RewriteProvider.chatgpt.apiHost == "api.openai.com"
+      && RewriteProvider.appleIntelligence.displayName == "Apple Intelligence"
+      && RewriteProvider.appleIntelligence.apiHost == "On-device"
+      && RewriteProvider.appleIntelligence.keyURL == nil
+      && RewriteProvider.appleShortcuts.displayName == "Apple Shortcuts"
+      && RewriteProvider.appleShortcuts.apiHost == "macOS Shortcuts"
+      && RewriteProvider.appleShortcuts.keyURL == nil)
 check("obsolete local provider is not selectable", RewriteProvider(rawValue: "local") == nil)
 check("provider labels and credential destinations are distinct",
       RewriteProvider.anthropic.displayName == "Anthropic" && RewriteProvider.openai.displayName == "OpenAI"
@@ -607,6 +614,95 @@ let openAIErrors: [OpenAIError] = [.missingAPIKey, .http(400,"bad"), .network("o
 check("OpenAI errors have useful descriptions", openAIErrors.allSatisfy { !$0.localizedDescription.isEmpty })
 
 await runChatGPTTests()
+
+print("Apple Intelligence (FoundationModels) catalog and errors")
+let onDevice = AppleIntelligenceCatalog.onDeviceModel
+check("on-device model identity and label",
+      onDevice.id == "appleIntelligence:on-device" && onDevice.label == "Apple Intelligence · On-Device")
+check("catalog exposes on-device model only when available",
+      AppleIntelligenceCatalog.models(for: .available) == [onDevice]
+      && AppleIntelligenceCatalog.models(for: .unsupportedOS).isEmpty
+      && AppleIntelligenceCatalog.models(for: .appleIntelligenceNotEnabled).isEmpty)
+let aiStatuses: [AppleIntelligenceStatus] = [
+    .available, .unsupportedOS, .deviceNotEligible, .appleIntelligenceNotEnabled,
+    .modelNotReady, .unavailable("custom reason"), .unavailable("")
+]
+check("all AppleIntelligenceStatus cases report availability and non-empty guidance",
+      aiStatuses.filter(\.isAvailable) == [.available]
+      && aiStatuses.allSatisfy { !$0.message.isEmpty }
+      && AppleIntelligenceStatus.unavailable("custom reason").message == "custom reason")
+do {
+    check("validateOutput trims surrounding whitespace",
+          try AppleIntelligenceCatalog.validateOutput("  Cleaned text. \n") == "Cleaned text.")
+} catch { check("validateOutput trims surrounding whitespace", false) }
+checkThrows("validateOutput rejects empty or whitespace output") {
+    _ = try AppleIntelligenceCatalog.validateOutput("   \n\t ")
+}
+let aiErrors: [AppleIntelligenceError] = [
+    .unavailable(.appleIntelligenceNotEnabled), .emptyResponse,
+    .contextWindowExceeded, .guardrailViolation, .failed("boom")
+]
+check("all AppleIntelligenceError cases have non-empty descriptions",
+      aiErrors.allSatisfy { !($0.errorDescription ?? "").isEmpty })
+check("losing Apple Intelligence never silently falls back to a paid API key model",
+      RewriteModel.resolvedSelection(onDevice.id, models: [gpt, onDevice], configuredProviders: [.openai]) == onDevice.id)
+
+print("Apple Shortcuts client")
+check("parseShortcutList trims, deduplicates, drops blanks, and sorts naturally",
+      AppleShortcutsClient.parseShortcutList("  Dictidy 10 \n\nDictidy 2\nDictidy 2\nAsk ChatGPT\n  ")
+      == ["Ask ChatGPT", "Dictidy 2", "Dictidy 10"])
+let shortcutModels = AppleShortcutsClient.models(from: [" Dictidy ChatGPT ", "", "Dictidy ChatGPT", "Quick Fix"])
+check("models(from:) builds unique provider-qualified RewriteModel items",
+      shortcutModels.map(\.id) == ["appleShortcuts:Dictidy ChatGPT", "appleShortcuts:Quick Fix"]
+      && shortcutModels.first?.label == "Apple Shortcuts · Dictidy ChatGPT")
+check("composePrompt prepends non-empty system instructions and drops blank system prompt",
+      AppleShortcutsClient.composePrompt(systemPrompt: " BASE ", userText: "USER") == "BASE\n\nUSER"
+      && AppleShortcutsClient.composePrompt(systemPrompt: "  \n ", userText: "USER") == "USER")
+do {
+    check("validateOutput trims shortcut text",
+          try AppleShortcutsClient.validateOutput("\nRewritten.\n") == "Rewritten.")
+} catch { check("validateOutput trims shortcut text", false) }
+checkThrows("validateOutput rejects empty shortcut output") {
+    _ = try AppleShortcutsClient.validateOutput(" \n ")
+}
+check("failureError classifies missing shortcut vs generic stderr and empty stderr",
+      AppleShortcutsClient.failureError(shortcutName: "ChatGPT", exitCode: 1, stderr: "Error: Couldn't find shortcut \"ChatGPT\".") == .shortcutNotFound("ChatGPT")
+      && AppleShortcutsClient.failureError(shortcutName: "ChatGPT", exitCode: 1, stderr: "Could not find shortcut") == .shortcutNotFound("ChatGPT")
+      && AppleShortcutsClient.failureError(shortcutName: "ChatGPT", exitCode: 1, stderr: "No shortcut named ChatGPT") == .shortcutNotFound("ChatGPT")
+      && AppleShortcutsClient.failureError(shortcutName: "ChatGPT", exitCode: 2, stderr: "Permission denied") == .failed("Permission denied")
+      && AppleShortcutsClient.failureError(shortcutName: "ChatGPT", exitCode: 42, stderr: "  ") == .failed("exited with status 42."))
+let shortcutErrors: [AppleShortcutsError] = [.notConfigured, .shortcutNotFound("X"), .failed("err"), .emptyResponse]
+check("all AppleShortcutsError cases have non-empty descriptions",
+      shortcutErrors.allSatisfy { !($0.errorDescription ?? "").isEmpty })
+await checkAsync("listInstalled parses runner output") {
+    try await AppleShortcutsClient.listInstalled { "Beta\nAlpha\n" } == ["Alpha", "Beta"]
+}
+await checkAsync("rewrite trims name, composes prompt, and validates output") {
+    try await AppleShortcutsClient.rewrite(
+        shortcutName: " Dictidy ChatGPT ",
+        text: "USER",
+        systemPrompt: "SYS",
+        runner: { name, prompt in
+            guard name == "Dictidy ChatGPT", prompt == "SYS\n\nUSER" else {
+                throw AppleShortcutsError.failed("unexpected arguments")
+            }
+            return "  Polished output. \n"
+        }
+    ) == "Polished output."
+}
+await checkAsync("rewrite rejects blank shortcut name without invoking runner") {
+    do {
+        _ = try await AppleShortcutsClient.rewrite(shortcutName: "   ", text: "x", systemPrompt: "s", runner: { _, _ in
+            fatalError("runner must not be called")
+        })
+        return false
+    } catch let error as AppleShortcutsError {
+        return error == .notConfigured
+    }
+}
+check("removing a Shortcut never silently falls back to a paid API key model",
+      RewriteModel.resolvedSelection("appleShortcuts:Dictidy ChatGPT", models: [gpt], configuredProviders: [.openai])
+      == "appleShortcuts:Dictidy ChatGPT")
 
 print("\n\(total - failed)/\(total) checks passed")
 if failed > 0 {
