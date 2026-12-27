@@ -5,31 +5,44 @@ A contributor's tour of how Dictidy is put together. For build/test instructions
 
 ## Shape
 
-Dictidy is a SwiftUI **menu-bar app** (`MenuBarExtra`, `LSUIElement` — no Dock icon), built as a
-Swift Package (`swift build`, no `.xcodeproj`). Three layers:
+Dictidy is a Swift monorepo with one shared local Swift package and two platform app shells:
 
-```
-Sources/
-  DictidyKit/   ── pure, dependency-free logic (unit-tested; the only unit-testable target)
-  Dictidy/      ── the app
-    Services/     ── platform integrations (permissions, Keychain, audio, model engines, updater)
-    Views/        ── SwiftUI (menu, settings tabs, history, onboarding, the animated icon)
-    AppState.swift ── the @MainActor ObservableObject hub that wires it all together
-  DictidyTests/ ── dependency-free test runner (XCTest isn't available under CLT-only)
+```text
+Packages/
+  DictidyCore/         ── pure, dependency-free shared SwiftPM library (.macOS 13.3+, .iOS 18.4+)
+    Sources/DictidyCore/
+    Tests/DictidyCoreTests/
+Apps/
+  macOS/               ── SwiftUI menu-bar app (MenuBarExtra, LSUIElement, CLT-only swift build)
+    Sources/Dictidy/
+      Services/        ── macOS integrations (permissions, Keychain, audio, Whisper, Shortcuts, updater)
+      Views/           ── SwiftUI (menu, settings tabs, history, onboarding, the animated icon)
+      AppState.swift   ── @MainActor ObservableObject hub
+    Sources/DictidyTests/ ── dependency-free CLT test runner for DictidyCore
+    Tests/             ── native macOS ChatGPT platform tests
+  iOS/                 ── iPhone host app + ExtensionKit TranslationUIProvider extension (XcodeGen)
+    App/               ── SwiftUI containing app (scratchpad + provider/style settings)
+    Extension/         ── ExtensionKit Default Translation provider
+    Shared/            ── iOS app + extension adapters (App Group, shared Keychain, RewritePanel)
+    Tests/             ── iOS simulator XCTest suite
 ```
 
-- **`DictidyKit`** has no platform dependencies — `Instruction`, `RewriteModel`, `RewriteConfiguration`,
-  `RewriteProvider`, `AnthropicModel`, `AnthropicClient`, `OpenAIClient` (both clients have injectable
-  transports so request/error paths are testable), `ChatGPTClient`, `ChatGPTOAuth`,
-  `AppleIntelligenceClient`, `AppleShortcutsClient`, `HistoryEntry`, and `WordDiff`. This is where testable logic goes.
-- **`Services`** wrap the OS: `AccessibilityPermissions`, `MicrophonePermissions`, `KeychainService`,
-  `RewriteService` (the ⌘C-capture / ⌘V-paste dance), `ShortcutsRegistry` (global hotkeys),
-  `DictationService` (`AVAudioEngine` → 16 kHz mono), `WhisperEngine`/`WhisperModelStore`,
-  `ModelStatus` (speech model download state), `LaunchAtLogin`,
-  `ChatGPTSignInService` / `ChatGPTCallbackServer` / `ChatGPTHTTP`,
-  `AppleIntelligenceService`, `AppleShortcutsService`, and `Updater`.
-- **`AppState`** owns published state, seeds defaults, drives the menu-bar icon animation counters,
-  and orchestrates the flows below.
+- **`DictidyCore`** has no UI or OS-service dependencies — `Instruction`, `RewriteModel`,
+  `RewriteConfiguration`, `RewriteProvider`, `ReasoningEffort`, `AnthropicModel`, `AnthropicClient`,
+  `OpenAIClient` (injectable transports for offline unit testing), `ChatGPTClient`, `ChatGPTOAuth`,
+  `CompatibleServerConfiguration`, `CompatibleServerClient`, `AppleIntelligenceClient`,
+  `AppleShortcutsClient`, `HistoryEntry`, `RewriteSession`, and `WordDiff`. This is the single source
+  of truth for testable core logic shared across macOS and iOS.
+- **`Apps/macOS/Sources/Dictidy/Services`** wrap macOS: `AccessibilityPermissions`,
+  `MicrophonePermissions`, `KeychainService`, `RewriteService` (the ⌘C-capture / ⌘V-paste dance),
+  `ShortcutsRegistry` (global hotkeys), `DictationService` (`AVAudioEngine` → 16 kHz mono),
+  `WhisperEngine`/`WhisperModelStore`, `ModelStatus` (speech model download state), `LaunchAtLogin`,
+  `ChatGPTSignInService` / `ChatGPTCallbackServer` / `ChatGPTHTTP`, `AppleIntelligenceService`,
+  `AppleShortcutsService`, and `Updater`.
+- **`Apps/macOS/Sources/Dictidy/AppState`** owns published state, seeds defaults, drives the menu-bar
+  icon animation counters, and orchestrates the flows below.
+- **`Apps/iOS`** is documented in detail in [Apps/iOS/AGENTS.md](Apps/iOS/AGENTS.md). It consumes
+  `Packages/DictidyCore` via XcodeGen (`Apps/iOS/project.yml`).
 
 ## Key flows
 
@@ -115,18 +128,20 @@ The dev machine has **Command Line Tools only (no full Xcode)**, which shapes tw
 ## Permissions & signing
 
 macOS ties both the Accessibility (TCC) grant and Keychain access to the app's **code signature**.
-`Scripts/setup-signing.sh` creates a stable self-signed identity so grants survive rebuilds; releases
+`Apps/macOS/Scripts/setup-signing.sh` creates a stable self-signed identity so grants survive rebuilds; releases
 are signed with a stable identity too, so upgrades keep their grants.
 
 ## Update & release loop
 
-`release.yml` (on a `vX.Y.Z` tag) builds + version-stamps `Dictidy.app`, zips it, and publishes a
+`release.yml` (on a `vX.Y.Z` or `macos-vX.Y.Z` tag) builds + version-stamps `Apps/macOS/Dictidy.app`, zips it, and publishes a
 GitHub Release whose notes come from the matching `CHANGELOG.md` section. `Updater` polls the GitHub
 Releases API, shows those notes, then downloads → verifies (codesign + bundle id) → swaps the bundle →
 relaunches.
 
 ## Testing
 
-`DictidyKit` is unit-tested by `Sources/DictidyTests/main.swift` (a plain executable — XCTest isn't
-usable under CLT). CI instruments that run with `-profile-generate` and enforces a coverage floor via
-`llvm-cov`. UI / audio / C-framework code is verified by the build succeeding + manual testing.
+`DictidyCore` is unit-tested both by the dependency-free CLT executable in `Apps/macOS/Sources/DictidyTests/`
+(so macOS contributors do not need full Xcode) and by the XCTest suite in `Packages/DictidyCore/Tests/DictidyCoreTests/`.
+CI instruments the macOS test run with `-profile-generate` and enforces a 99% line-coverage floor over
+`Packages/DictidyCore/Sources/DictidyCore/*.swift` via `llvm-cov`, and runs `xcodegen generate` +
+simulator XCTests for `Apps/iOS`.

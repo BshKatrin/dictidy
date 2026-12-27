@@ -1,18 +1,17 @@
 # Dictidy
 
-[![CI](https://github.com/danb235/dictidy/actions/workflows/ci.yml/badge.svg)](https://github.com/danb235/dictidy/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/danb235/dictidy?display_name=tag&sort=semver)](https://github.com/danb235/dictidy/releases/latest)
-[![Platform](https://img.shields.io/badge/platform-macOS%2013.3%2B%20(Apple%20Silicon)-blue)](#requirements)
+[![CI](https://github.com/BshKatrin/dictidy/actions/workflows/ci.yml/badge.svg)](https://github.com/BshKatrin/dictidy/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/BshKatrin/dictidy?display_name=tag&sort=semver)](https://github.com/BshKatrin/dictidy/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-macOS%2013.3%2B%20%7C%20iOS%2018.4%2B-blue)](#requirements)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Dictidy is a free, open-source macOS menu-bar app for voice dictation and text rewriting.
+Dictidy is a free, open-source text rewriting and voice dictation project for macOS and iOS.
 
-Select text in any app, press a hotkey, and Dictidy rewrites it in place. Or press a dictation hotkey,
-speak, and Dictidy pastes the transcript at your cursor. Rewriting supports on-device Apple Intelligence
-(macOS 26+), macOS Apple Shortcuts (for example using Shortcuts' Use Model → ChatGPT action), your
-ChatGPT plan, or an Anthropic / OpenAI API key. Speech-to-text always runs on your Mac.
+- **macOS (`Apps/macOS`):** Menu-bar app for in-place text rewriting (global hotkey) and local Whisper voice dictation. Supports on-device Apple Intelligence (macOS 26+), macOS Apple Shortcuts, ChatGPT plans, and Anthropic / OpenAI API keys.
+- **iOS (`Apps/iOS`):** iPhone app and ExtensionKit Default Translation provider for rewriting selected text in place via the system **Translate** menu. See [Apps/iOS/README.md](Apps/iOS/README.md) for iOS setup and provisioning details.
+- **Shared core (`Packages/DictidyCore`):** Local Swift package containing models, prompts, provider clients, OAuth, and diff logic shared by both apps.
 
-**Quick links:** [Install](#install) | [First launch](#first-launch) | [Use Dictidy](#use-dictidy) | [Privacy](#privacy-and-storage) | [Build from source](#build-from-source)
+**Quick links:** [Install](#install) | [First launch](#first-launch) | [Use Dictidy](#use-dictidy) | [iOS app](Apps/iOS/README.md) | [Privacy](#privacy-and-storage) | [Build from source](#build-from-source)
 
 ---
 
@@ -270,11 +269,11 @@ keep using your own changes.
 - Apple Silicon Mac
 - macOS 13.3 or later
 
-### Build and launch
+### Build and launch (macOS)
 
 ```sh
 git clone https://github.com/BshKatrin/dictidy.git
-cd dictidy
+cd dictidy/Apps/macOS
 ./Scripts/setup-signing.sh
 ./Scripts/build-app.sh
 ./Scripts/run.sh
@@ -286,7 +285,7 @@ To choose an installed SDK explicitly, prefix the build command with `SDKROOT=/p
 grants stable across rebuilds. Without it, every rebuild gets a new ad-hoc signature and macOS may ask
 for permissions again.
 
-To install in Applications, quit Dictidy, then run:
+To install in Applications, quit Dictidy, then run (from `Apps/macOS`):
 
 ```sh
 ditto Dictidy.app /Applications/Dictidy.app
@@ -299,25 +298,43 @@ credentials, and downloaded speech models are shared with the previous installat
 ### Test
 
 ```sh
+# macOS CLT-compatible core test runner + platform checks
+cd Apps/macOS
 swift run DictidyTests
+./Scripts/test-chatgpt-platform.sh
+
+# Full Xcode / iOS (from repo root)
+swift test --package-path Packages/DictidyCore
+./Apps/iOS/Scripts/check.sh
 ```
 
-The test runner is dependency-free and works with Command Line Tools.
+The macOS test runner (`DictidyTests`) is dependency-free and works with Command Line Tools alone.
+The iOS app requires Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen); see
+[Apps/iOS/README.md](Apps/iOS/README.md) and [Apps/iOS/AGENTS.md](Apps/iOS/AGENTS.md).
 
 ### Project Structure
 
 ```text
-Sources/
-  DictidyKit/        Pure models, prompts, API parsing, history, and diff logic
-  Dictidy/           Menu-bar app, settings UI, permissions, services, dictation
-  DictidyTests/      Dependency-free test runner
-Scripts/
-  build-app.sh       Build and assemble Dictidy.app
-  run.sh             Build if needed, then launch
-  setup-signing.sh   Create a stable local signing identity
-  uninstall.sh       Remove installed app state for a clean first-run test
-Resources/
-  Info.plist         App metadata, LSUIElement, microphone usage string
+Packages/
+  DictidyCore/           Shared SwiftPM library (models, prompts, API clients, OAuth, diffing) + XCTests
+Apps/
+  macOS/
+    Package.swift        CLT-buildable SwiftPM manifest (depends on local DictidyCore)
+    Sources/
+      Dictidy/           Menu-bar app, settings UI, permissions, services, dictation
+      DictidyTests/      Dependency-free CLT test runner
+    Tests/               Native macOS ChatGPT platform tests
+    Scripts/             build-app.sh, run.sh, setup-signing.sh, test-chatgpt-platform.sh, uninstall.sh
+    Resources/           Info.plist, AppIcon.svg, AppIcon.icns
+  iOS/
+    project.yml          XcodeGen spec (depends on local DictidyCore)
+    App/                 iPhone SwiftUI containing app
+    Extension/           ExtensionKit TranslationUIProvider extension
+    Shared/              iOS app + extension shared adapters (Keychain, App Group, RewritePanel)
+    Tests/               iOS simulator XCTest suite
+    Scripts/check.sh     Regenerate Xcode project + run core and simulator tests
+docs/                    Shared testing guides
+site/                    Static marketing site
 ```
 
 ### Architecture Notes
@@ -363,21 +380,21 @@ tccutil reset Microphone com.opensource.dictidy
 From a source checkout, you can run the full reset script:
 
 ```sh
-./Scripts/uninstall.sh --dry-run
-./Scripts/uninstall.sh
+./Apps/macOS/Scripts/uninstall.sh --dry-run
+./Apps/macOS/Scripts/uninstall.sh
 ```
 
 ---
 
 ## Releasing
 
-Maintainers publish releases by updating `CHANGELOG.md`, pushing a `vX.Y.Z` tag, and letting
+Maintainers publish macOS releases by updating `CHANGELOG.md`, pushing a `vX.Y.Z` (or `macos-vX.Y.Z`) tag, and letting
 `.github/workflows/release.yml` build, sign, zip, checksum, and publish the GitHub Release.
 
 Release signing secrets are created with:
 
 ```sh
-./Scripts/setup-ci-signing.sh
+./Apps/macOS/Scripts/setup-ci-signing.sh
 ```
 
 ---

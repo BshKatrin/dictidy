@@ -6,15 +6,16 @@ ideal place to start.
 
 ## Prerequisites
 
-- **macOS 13.3+ on Apple Silicon.**
-- **Xcode Command Line Tools** (`xcode-select --install`). **Full Xcode is not required.** The project
-  builds with `swift build`; it deliberately avoids anything that needs the full IDE (see
+- **macOS app:** macOS 13.3+ on Apple Silicon and **Xcode Command Line Tools** (`xcode-select --install`).
+  **Full Xcode is not required** for macOS; it builds with `swift build` inside `Apps/macOS` (see
   [`ARCHITECTURE.md`](ARCHITECTURE.md) for why `KeyboardShortcuts` is pinned and why whisper ships
-  as prebuilt XCFrameworks).
+  as a prebuilt XCFramework).
+- **iOS app:** Full Xcode (iOS 18.4+ SDK) and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
-## Build & run
+## Build & run (macOS)
 
 ```sh
+cd Apps/macOS
 ./Scripts/setup-signing.sh   # once: a local self-signed cert so macOS permissions persist across rebuilds
 ./Scripts/build-app.sh       # compiles + assembles Dictidy.app (downloads deps on first run)
 ./Scripts/run.sh             # launches it
@@ -26,27 +27,32 @@ and signing explanation (macOS ties Accessibility/Keychain grants to the code si
 ## Tests & coverage
 
 ```sh
+# macOS (CLT-only)
+cd Apps/macOS
 swift run DictidyTests
 ./Scripts/test-chatgpt-platform.sh
+
+# Shared core XCTests + iOS simulator suite (requires full Xcode + XcodeGen)
+swift test --package-path Packages/DictidyCore
+./Apps/iOS/Scripts/check.sh
 ```
 
-Pure logic lives in the **`DictidyKit`** target and is unit-tested by the dependency-free runner in
-`Sources/DictidyTests/main.swift` (XCTest isn't usable under CLT-only). **CI enforces a coverage floor
-on `DictidyKit`** (currently 99% lines). New pure logic belongs in `DictidyKit` with tests; keep it
-covered. UI, permissions, audio, and the C-framework bindings live in the **`Dictidy`** app target and
-are verified by the build plus manual testing; don't try to unit-test SwiftUI/AppKit.
-The ChatGPT platform checks in `Tests/ChatGPTPlatformTests.swift` exercise the native callback
-listener, identity signatures, and token renewal with synthetic credentials and an in-memory vault.
-They do not access your saved account. See [the acceptance checklist](docs/CHATGPT_TESTING.md) for
-manual subscription testing.
+Pure logic shared by macOS and iOS lives in **`Packages/DictidyCore`** and is unit-tested by both the
+dependency-free runner in `Apps/macOS/Sources/DictidyTests/` (XCTest isn't usable under CLT-only) and
+`Packages/DictidyCore/Tests/DictidyCoreTests/`. **CI enforces a coverage floor on `DictidyCore`**
+(currently 99% lines). New pure logic belongs in `DictidyCore` with tests; keep it covered.
+The ChatGPT platform checks in `Apps/macOS/Tests/ChatGPTPlatformTests.swift` exercise the native
+callback listener, identity signatures, and token renewal with synthetic credentials and an in-memory
+vault. They do not access your saved account. See [the acceptance checklist](docs/CHATGPT_TESTING.md)
+for manual subscription testing.
 
 ## Code layout
 
-- **`DictidyKit`**: pure, dependency-free logic (models, API parsing, provider selection, diffing).
-  This is the unit-tested target and where testable logic should go.
-- **`Dictidy`**: the menu-bar app itself: SwiftUI views, permissions, hotkeys, dictation, and rewrite
-  orchestration. Speech transcription runs locally with Whisper; rewriting uses Anthropic or OpenAI.
-  Platform-bound, verified by building and manual testing.
+- **`Packages/DictidyCore`**: pure, dependency-free logic shared by both apps (models, prompts, API
+  parsing, provider selection, reasoning effort, diffing).
+- **`Apps/macOS`**: the macOS menu-bar app (SwiftUI views, permissions, hotkeys, Whisper dictation,
+  Apple Shortcuts, and rewrite orchestration).
+- **`Apps/iOS`**: the iPhone host app and ExtensionKit `TranslationUIProvider` extension.
 
 ## Code style
 

@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ['v*', 'macos-v*']
 
 permissions:
   contents: write   # create the GitHub Release + upload the .app zip
@@ -18,12 +18,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            .build
+            Apps/macOS/.build
             ~/Library/Caches/org.swift.swiftpm
-          key: spm-${{ runner.os }}-${{ hashFiles('Package.resolved', 'Package.swift') }}
-          restore-keys: spm-${{ runner.os }}-
+          key: spm-macos-${{ runner.os }}-${{ hashFiles('Apps/macOS/Package.resolved', 'Apps/macOS/Package.swift', 'Packages/DictidyCore/Package.swift') }}
+          restore-keys: spm-macos-${{ runner.os }}-
 
       - name: Test before releasing
+        working-directory: Apps/macOS
         # Build and execute separately so the SwiftPM driver does not remain resident alongside the
         # test process. `swift run` pushed the macOS runner over its memory limit after resolving the
         # large Whisper binary artifact, even though the test executable built successfully.
@@ -59,17 +60,17 @@ jobs:
       - name: Build, package, and write release notes
         run: |
           set -euo pipefail
-          VERSION="${GITHUB_REF_NAME#v}"
-          DICTIDY_VERSION="$VERSION" ./Scripts/build-app.sh release   # arm64 (Apple Silicon)
-          codesign --verify --deep --strict --verbose=2 Dictidy.app
-          ZIP="Dictidy-${GITHUB_REF_NAME}.zip"
-          ditto -c -k --sequesterRsrc --keepParent Dictidy.app "$ZIP"
+          TAG_VERSION="${GITHUB_REF_NAME#macos-}"
+          VERSION="${TAG_VERSION#v}"
+          (cd Apps/macOS && DICTIDY_VERSION="$VERSION" ./Scripts/build-app.sh release)   # arm64 (Apple Silicon)
+          codesign --verify --deep --strict --verbose=2 Apps/macOS/Dictidy.app
+          ZIP="Dictidy-${TAG_VERSION}.zip"
+          ditto -c -k --sequesterRsrc --keepParent Apps/macOS/Dictidy.app "$ZIP"
           SHA="$(shasum -a 256 "$ZIP" | awk '{print $1}')"
           echo "ZIP=$ZIP" >> "$GITHUB_ENV"
 
           # Stable-named copy (byte-identical) so there is a permanent, always-latest
-          # direct download URL that needs no JS or GitHub API:
-          # https://github.com/danb235/dictidy/releases/latest/download/Dictidy-macOS.zip
+          # direct download URL that needs no JS or GitHub API.
           cp "$ZIP" Dictidy-macOS.zip
 
           # Release body = this version's CHANGELOG section + install steps + checksum.

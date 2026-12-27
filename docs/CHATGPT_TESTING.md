@@ -7,9 +7,10 @@ No OpenAI API key or Codex installation is needed for this connection.
 ## Build and launch
 
 Quit any running copy of Dictidy using its menu before launching this build.
-From the repository root:
+From `Apps/macOS`:
 
 ```sh
+cd Apps/macOS
 swift run DictidyTests
 ./Scripts/test-chatgpt-platform.sh
 ./Scripts/build-app.sh debug

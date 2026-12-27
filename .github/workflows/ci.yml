@@ -13,11 +13,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-test:
+  macos:
+    name: macOS & DictidyCore
     runs-on: macos-15          # pinned: macos-latest is mid-migration to macOS 26
     timeout-minutes: 20
     env:
-      COVERAGE_MIN: "99"       # DictidyKit line-coverage floor (only the live-URLSession default is uncovered)
+      COVERAGE_MIN: "99"       # DictidyCore line-coverage floor (only live-URLSession defaults are uncovered)
     steps:
       - uses: actions/checkout@v5
 
@@ -29,15 +30,17 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            .build
+            Apps/macOS/.build
             ~/Library/Caches/org.swift.swiftpm
-          key: spm-${{ runner.os }}-${{ hashFiles('Package.resolved', 'Package.swift') }}
-          restore-keys: spm-${{ runner.os }}-
+          key: spm-macos-${{ runner.os }}-${{ hashFiles('Apps/macOS/Package.resolved', 'Apps/macOS/Package.swift', 'Packages/DictidyCore/Package.swift') }}
+          restore-keys: spm-macos-${{ runner.os }}-
 
-      - name: Build (whole app compiles)
+      - name: Build (whole macOS app compiles)
+        working-directory: Apps/macOS
         run: swift build
 
       - name: Test (instrumented for coverage)
+        working-directory: Apps/macOS
         run: |
           set -euo pipefail
           rm -rf cov && mkdir -p cov
@@ -46,23 +49,113 @@ jobs:
           LLVM_PROFILE_FILE="$PWD/cov/rdb.%p.profraw" .build/debug/DictidyTests
 
       - name: ChatGPT native integration checks
+        working-directory: Apps/macOS
         run: ./Scripts/test-chatgpt-platform.sh
 
-      - name: Coverage gate (DictidyKit)
+      - name: Coverage gate (DictidyCore)
+        working-directory: Apps/macOS
         run: |
           set -euo pipefail
           xcrun llvm-profdata merge -sparse cov/*.profraw -o cov/merged.profdata
           {
-            echo '### DictidyKit coverage'
+            echo '### DictidyCore coverage'
             echo '```'
             xcrun llvm-cov report .build/debug/DictidyTests \
-              -instr-profile=cov/merged.profdata Sources/DictidyKit/*.swift \
-              | sed 's#.*/Sources/#Sources/#'
+              -instr-profile=cov/merged.profdata ../../Packages/DictidyCore/Sources/DictidyCore/*.swift \
+              | sed 's#.*/Packages/#Packages/#'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           pct=$(xcrun llvm-cov export .build/debug/DictidyTests \
-                  -instr-profile=cov/merged.profdata -summary-only Sources/DictidyKit/*.swift \
+                  -instr-profile=cov/merged.profdata -summary-only ../../Packages/DictidyCore/Sources/DictidyCore/*.swift \
                 | python3 -c 'import sys,json; print(json.load(sys.stdin)["data"][0]["totals"]["lines"]["percent"])')
-          printf 'DictidyKit line coverage: %.2f%% (floor %s%%)\n' "$pct" "$COVERAGE_MIN"
+          printf 'DictidyCore line coverage: %.2f%% (floor %s%%)\n' "$pct" "$COVERAGE_MIN"
           awk -v p="$pct" -v m="$COVERAGE_MIN" 'BEGIN { exit !(p + 0 >= m + 0) }' \
-            || { echo "::error::DictidyKit coverage ${pct}% is below the ${COVERAGE_MIN}% floor"; exit 1; }
+            || { echo "::error::DictidyCore coverage ${pct}% is below the ${COVERAGE_MIN}% floor"; exit 1; }
+
+  ios:
+    name: iOS & DictidyCore XCTests
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select newest Xcode with iOS 18.4+ SDK
+        run: |
+          set -euo pipefail
+          BEST="$(python3 - <<'PY'
+          import glob, re, subprocess
+          candidates = []
+          for app in glob.glob("/Applications/Xcode*.app"):
+              try:
+                  sdk = subprocess.check_output(
+                      ["xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"],
+                      env={"DEVELOPER_DIR": f"{app}/Contents/Developer"},
+                      text=True,
+                      stderr=subprocess.DEVNULL,
+                  ).strip()
+                  ver = tuple(int(x) for x in re.findall(r"\d+", sdk))
+                  if ver >= (18, 4):
+                      candidates.append((ver, app))
+              except Exception:
+                  pass
+          candidates.sort()
+          if candidates:
+              print(candidates[-1][1])
+          PY
+          )"
+          if [ -z "$BEST" ]; then
+            echo "::error::No Xcode installation with iOS 18.4+ SDK found"
+            ls -d /Applications/Xcode*.app || true
+            exit 1
+          fi
+          echo "Selecting $BEST"
+          sudo xcode-select -s "$BEST/Contents/Developer"
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+
+      - name: Run DictidyCore XCTest suite
+        run: swift test --package-path Packages/DictidyCore
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+
+      - name: Generate iOS Xcode project
+        working-directory: Apps/iOS
+        run: xcodegen generate
+
+      - name: Build and test iOS app on simulator
+        working-directory: Apps/iOS
+        run: |
+          set -euo pipefail
+          SIM_ID="$(python3 - <<'PY'
+          import json, re, subprocess
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"], text=True))
+          best = None
+          for runtime, devices in data.get("devices", {}).items():
+              m = re.search(r"iOS-(\d+)-(\d+)", runtime)
+              if not m:
+                  continue
+              ver = (int(m.group(1)), int(m.group(2)))
+              if ver < (18, 4):
+                  continue
+              for d in devices:
+                  if d.get("isAvailable") and "iPhone" in d.get("name", ""):
+                      cand = (ver, d["name"], d["udid"])
+                      if best is None or cand > best:
+                          best = cand
+          if best:
+              print(best[2])
+          PY
+          )"
+          if [ -z "$SIM_ID" ]; then
+            echo "::error::No available iPhone simulator running iOS 18.4+ found"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "Using simulator UDID: $SIM_ID"
+          xcodebuild -project Dictidy.xcodeproj -scheme Dictidy \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -derivedDataPath build CODE_SIGN_IDENTITY=- test
