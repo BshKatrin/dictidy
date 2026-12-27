@@ -63,6 +63,7 @@ enum AppleIntelligenceService {
     #if canImport(FoundationModels)
     @available(iOS 26.0, macOS 26.0, *)
     private static func mapError(_ error: Error) -> AppleIntelligenceError {
+        #if compiler(>=6.4)
         if #available(iOS 27.0, macOS 27.0, *), let lmError = error as? LanguageModelError {
             switch lmError {
             case .contextSizeExceeded:
@@ -73,6 +74,7 @@ enum AppleIntelligenceService {
                 return .failed(lmError.localizedDescription)
             }
         }
+        #endif
         if let genError = error as? LanguageModelSession.GenerationError {
             switch genError {
             case .exceededContextWindowSize:

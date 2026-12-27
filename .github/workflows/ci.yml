@@ -13,10 +13,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  macos:
-    name: macOS & DictidyCore
+  build-and-test:
+    name: macOS, iOS & DictidyCore
     runs-on: macos-15          # pinned: macos-latest is mid-migration to macOS 26
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       COVERAGE_MIN: "99"       # DictidyCore line-coverage floor (only live-URLSession defaults are uncovered)
     steps:
@@ -26,7 +26,7 @@ jobs:
         run: swift --version
 
       # The Whisper binary XCFramework is fetched during resolution; cache it.
-      - name: Cache SwiftPM
+      - name: Cache SwiftPM (macOS)
         uses: actions/cache@v4
         with:
           path: |
@@ -35,11 +35,11 @@ jobs:
           key: spm-macos-${{ runner.os }}-${{ hashFiles('Apps/macOS/Package.resolved', 'Apps/macOS/Package.swift', 'Packages/DictidyCore/Package.swift') }}
           restore-keys: spm-macos-${{ runner.os }}-
 
-      - name: Build (whole macOS app compiles)
+      - name: Build macOS app
         working-directory: Apps/macOS
         run: swift build
 
-      - name: Test (instrumented for coverage)
+      - name: Test macOS DictidyTests (instrumented for coverage)
         working-directory: Apps/macOS
         run: |
           set -euo pipefail
@@ -48,7 +48,7 @@ jobs:
             -Xswiftc -profile-generate -Xswiftc -profile-coverage-mapping
           LLVM_PROFILE_FILE="$PWD/cov/rdb.%p.profraw" .build/debug/DictidyTests
 
-      - name: ChatGPT native integration checks
+      - name: ChatGPT native integration checks (macOS)
         working-directory: Apps/macOS
         run: ./Scripts/test-chatgpt-platform.sh
 
@@ -71,13 +71,6 @@ jobs:
           printf 'DictidyCore line coverage: %.2f%% (floor %s%%)\n' "$pct" "$COVERAGE_MIN"
           awk -v p="$pct" -v m="$COVERAGE_MIN" 'BEGIN { exit !(p + 0 >= m + 0) }' \
             || { echo "::error::DictidyCore coverage ${pct}% is below the ${COVERAGE_MIN}% floor"; exit 1; }
-
-  ios:
-    name: iOS & DictidyCore XCTests
-    runs-on: macos-15
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v5
 
       - name: Select newest Xcode with iOS 18.4+ SDK
         run: |
