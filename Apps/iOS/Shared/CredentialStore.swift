@@ -31,14 +31,30 @@ enum CredentialStore {
         try save(String(decoding: encoded, as: UTF8.self), provider: .compatible)
     }
 
+    private static let sharedGroupSuffix = "com.bshkatrin.dictidy.ios.shared"
+
+    /// Only pass `kSecAttrAccessGroup` when `SharedKeychainGroup` has an expanded `<TeamID>.` prefix.
+    /// If `$(AppIdentifierPrefix)` expanded to empty (e.g. ad-hoc simulator builds or Info.plist builds
+    /// without a resolved prefix), passing the bare suffix fails on device with `errSecMissingEntitlement`
+    /// (-34018); omitting it lets iOS use the first `keychain-access-groups` entitlement automatically.
+    static func resolvedAccessGroup(raw: String?, suffix: String = sharedGroupSuffix) -> String? {
+        guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !raw.isEmpty, !raw.contains("$(") else {
+            return nil
+        }
+        guard raw != suffix, raw.hasSuffix("." + suffix) else {
+            return nil
+        }
+        return raw
+    }
+
     private static func query(_ provider: RewriteProvider) -> [String: Any] {
         var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: "com.bshkatrin.dictidy.ios",
             kSecAttrAccount as String: provider.rawValue
         ]
-        if let group = Bundle.main.object(forInfoDictionaryKey: "SharedKeychainGroup") as? String,
-           !group.hasPrefix("$") {
+        if let group = resolvedAccessGroup(raw: Bundle.main.object(forInfoDictionaryKey: "SharedKeychainGroup") as? String) {
             query[kSecAttrAccessGroup as String] = group
         }
         return query

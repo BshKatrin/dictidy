@@ -80,7 +80,10 @@ struct SettingsView: View {
                                 .font(.caption)
                             TextEditor(text: $style.systemPrompt).frame(minHeight: 260)
                                 .accessibilityLabel("Style instructions")
-                            Button("Use as default") { settings.selectedID = style.id }
+                            Button(settings.selectedID == style.id ? "Default style" : "Use as default") {
+                                settings.selectedID = style.id
+                            }
+                            .disabled(settings.selectedID == style.id)
                             Button("Duplicate style") { settings.instructions.append(style.duplicated()) }
                         }.navigationTitle("Edit style")
                     } label: {
@@ -98,9 +101,7 @@ struct SettingsView: View {
                         settings.selectedID = settings.instructions.first?.id
                     }
                 }
-                Button("Add style") {
-                    settings.instructions.append(Instruction(name: "New style", systemPrompt: "Improve clarity while preserving meaning."))
-                }
+                Button("Add style") { settings.addStyle() }
                 NavigationLink("Shared rewrite rules") {
                     Form {
                         TextEditor(text: $settings.basePrompt).frame(minHeight: 300)

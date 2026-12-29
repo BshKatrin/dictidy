@@ -12,6 +12,7 @@ struct RewritePanel: View {
     @State private var session = RewriteSession()
     @AppStorage("chatgpt.revision", store: UserDefaults(suiteName: SettingsStore.group)) private var chatgptRevision = ""
     @State private var setupError: String?
+    @State private var activeConfiguration: String?
 
     private var configuration: String {
         [settings.provider.rawValue, settings.modelID, settings.basePrompt,
@@ -71,22 +72,30 @@ struct RewritePanel: View {
             }
         }
         .onChange(of: source) { _, _ in invalidate() }
-        .onChange(of: configuration) { _, _ in invalidate() }
+        .onChange(of: configuration) { _, newValue in
+            if activeConfiguration != newValue { invalidate() }
+        }
         .onDisappear { session.invalidate() }
         .task(id: source) {
-            if autoRunOnOpen, settings.autoRewrite, !source.isEmpty { rewrite() }
+            if autoRunOnOpen { settings.reload() }
+            if autoRunOnOpen, settings.autoRewrite,
+               !source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                rewrite()
+            }
         }
     }
 
     private func invalidate() {
         session.invalidate()
         setupError = nil
+        activeConfiguration = nil
     }
 
     private func rewrite() {
         invalidate()
+        activeConfiguration = configuration
         #if DEBUG && targetEnvironment(simulator)
-        if UserDefaults(suiteName: SettingsStore.group)!.bool(forKey: "simulatorFixture") {
+        if SettingsStore.sharedDefaults.bool(forKey: "simulatorFixture") {
             session.start {
                 try await Task.sleep(for: .milliseconds(250))
                 return "This is a simulator test rewrite."

@@ -98,7 +98,7 @@ final class ChatGPTSignInService: ObservableObject {
     private var refreshTasks: [String: (id: UUID, task: Task<Session, Error>)] = [:]
     private var connectionGeneration = UUID()
 
-    init(defaults: UserDefaults = UserDefaults(suiteName: SettingsStore.group)!, credentialStore: ChatGPTCredentialStore? = nil,
+    init(defaults: UserDefaults = SettingsStore.sharedDefaults, credentialStore: ChatGPTCredentialStore? = nil,
          transport: @escaping OpenAIClient.Transport = { try await ChatGPTHTTP.session.data(for: $0) }) {
         self.defaults = defaults
         self.transport = transport

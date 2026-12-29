@@ -5,11 +5,13 @@ import DictidyCore
 @MainActor @Observable
 final class SettingsStore {
     nonisolated static let group = "group.com.bshkatrin.dictidy.ios"
+    nonisolated static var sharedDefaults: UserDefaults { UserDefaults(suiteName: group) ?? .standard }
     private let defaults: UserDefaults
     private let appleIntelligenceAvailable: () -> Bool
+    private var isReloading = false
     var provider: RewriteProvider {
         didSet {
-            guard provider != oldValue else { return }
+            guard !isReloading, provider != oldValue else { return }
             defaults.set(modelID, forKey: "model." + oldValue.rawValue)
             if provider == .appleIntelligence {
                 modelID = AppleIntelligenceCatalog.onDeviceModel.modelID
@@ -20,15 +22,15 @@ final class SettingsStore {
         }
     }
     private(set) var compatibleServer: CompatibleServerConfiguration?
-    var modelID: String { didSet { persist() } }
+    var modelID: String { didSet { if !isReloading { persist() } } }
     private var reasoningEfforts: [String: String]
-    var basePrompt: String { didSet { persist() } }
-    var instructions: [Instruction] { didSet { persist() } }
-    var selectedID: UUID? { didSet { persist() } }
+    var basePrompt: String { didSet { if !isReloading { persist() } } }
+    var instructions: [Instruction] { didSet { if !isReloading { persist() } } }
+    var selectedID: UUID? { didSet { if !isReloading { persist() } } }
     private(set) var discoveredModels: [RewriteModel]
-    var autoRewrite: Bool { didSet { persist() } }
+    var autoRewrite: Bool { didSet { if !isReloading { persist() } } }
 
-    init(defaults: UserDefaults = UserDefaults(suiteName: group)!,
+    init(defaults: UserDefaults = SettingsStore.sharedDefaults,
          appleIntelligenceAvailable: @escaping () -> Bool = { AppleIntelligenceService.availability().isAvailable }) {
         self.defaults = defaults
         self.appleIntelligenceAvailable = appleIntelligenceAvailable
@@ -51,16 +53,62 @@ final class SettingsStore {
         let savedInstructions = defaults.data(forKey: "instructions").flatMap {
             try? JSONDecoder().decode([Instruction].self, from: $0)
         } ?? Instruction.defaults
-        instructions = defaults.integer(forKey: "instructionsRevision") < Instruction.defaultsRevision
+        let migratedInstructions = defaults.integer(forKey: "instructionsRevision") < Instruction.defaultsRevision
             ? Instruction.migratedDefaults(savedInstructions) : savedInstructions
-        selectedID = defaults.string(forKey: "selectedID").flatMap(UUID.init(uuidString:)) ?? savedInstructions.first?.id
+        instructions = migratedInstructions
+        let savedSelectedID = defaults.string(forKey: "selectedID").flatMap(UUID.init(uuidString:))
+        selectedID = savedSelectedID.flatMap { id in
+            migratedInstructions.contains { $0.id == id } ? id : nil
+        } ?? migratedInstructions.first?.id
         autoRewrite = defaults.bool(forKey: "autoRewrite")
         persist()
         defaults.set(Instruction.defaultsRevision, forKey: "instructionsRevision")
     }
 
+    /// Re-reads persisted state from shared App Group preferences without overwriting changes made
+    /// in the other process (containing app vs. Translate extension).
+    func reload() {
+        isReloading = true
+        defer { isReloading = false }
+        let decodedProvider = RewriteProvider(rawValue: defaults.string(forKey: "provider") ?? "")
+        let savedProvider = decodedProvider.flatMap {
+            RewriteProvider.supportedOnCurrentPlatform.contains($0) ? $0 : nil
+        } ?? .anthropic
+        provider = savedProvider
+        let savedModel = defaults.string(forKey: "model") ?? ""
+        modelID = savedProvider == .appleIntelligence && savedModel.isEmpty
+            ? AppleIntelligenceCatalog.onDeviceModel.modelID : savedModel
+        compatibleServer = defaults.data(forKey: "compatibleServer").flatMap {
+            try? JSONDecoder().decode(CompatibleServerConfiguration.self, from: $0)
+        }
+        discoveredModels = defaults.data(forKey: "discoveredModels").flatMap {
+            try? JSONDecoder().decode([RewriteModel].self, from: $0)
+        } ?? []
+        reasoningEfforts = defaults.dictionary(forKey: "reasoningEfforts") as? [String: String] ?? [:]
+        basePrompt = Instruction.migratedBaseSystemPrompt(defaults.string(forKey: "basePrompt"))
+        let savedInstructions = defaults.data(forKey: "instructions").flatMap {
+            try? JSONDecoder().decode([Instruction].self, from: $0)
+        } ?? Instruction.defaults
+        instructions = savedInstructions
+        let savedSelectedID = defaults.string(forKey: "selectedID").flatMap(UUID.init(uuidString:))
+        selectedID = savedSelectedID.flatMap { id in
+            savedInstructions.contains { $0.id == id } ? id : nil
+        } ?? savedInstructions.first?.id
+        autoRewrite = defaults.bool(forKey: "autoRewrite")
+    }
+
+    @discardableResult
+    func addStyle(name: String = "New style", systemPrompt: String = "Improve clarity while preserving meaning.") -> Instruction {
+        let style = Instruction(name: name, systemPrompt: systemPrompt)
+        instructions.append(style)
+        if selectedID == nil || !instructions.contains(where: { $0.id == selectedID }) {
+            selectedID = style.id
+        }
+        return style
+    }
+
     var reasoningEffortOptions: [ReasoningEffort] {
-        ReasoningEffort.options(provider: provider, model: modelID)
+        ReasoningEffort.options(provider: provider, model: modelID.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     var reasoningEffort: ReasoningEffort? {
@@ -87,7 +135,8 @@ final class SettingsStore {
         let onDevice = appleIntelligenceAvailable() ? [AppleIntelligenceCatalog.onDeviceModel] : []
         let configured: [RewriteModel] = RewriteProvider.supportedOnCurrentPlatform.compactMap { provider in
             guard provider != .appleIntelligence else { return nil }
-            let id = provider == self.provider ? modelID : defaults.string(forKey: "model." + provider.rawValue) ?? ""
+            let id = (provider == self.provider ? modelID : defaults.string(forKey: "model." + provider.rawValue) ?? "")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
             guard !id.isEmpty else { return nil }
             let connection: String?
             switch provider {
@@ -132,7 +181,9 @@ final class SettingsStore {
         if provider == .appleIntelligence {
             return AppleIntelligenceCatalog.onDeviceModel
         }
-        guard let model = styleModels.first(where: { $0.provider == provider && $0.modelID == modelID }) else {
+        let trimmedModelID = modelID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedModelID.isEmpty,
+              let model = styleModels.first(where: { $0.provider == provider && $0.modelID == trimmedModelID }) else {
             throw RewriteFailure.setup
         }
         return model

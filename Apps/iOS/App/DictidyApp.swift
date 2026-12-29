@@ -6,6 +6,7 @@ struct DictidyApp: App {
 }
 
 struct HomeView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var settings = SettingsStore()
     @State private var source = ""
     @State private var showsHelp = false
@@ -52,6 +53,9 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $showsHelp) { RewriteHelpView() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { settings.reload() }
+            }
         }
     }
 }

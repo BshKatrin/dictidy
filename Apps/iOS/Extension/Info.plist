@@ -16,6 +16,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Dictidy connects to your local model server to rewrite text.</string>
 	<key>com.apple.developer.translation-ui-provider.network-access</key>
 	<true/>
 </dict>
