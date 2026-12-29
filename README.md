@@ -113,9 +113,12 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the macOS build, 
 - **Rewriting:** Apple Intelligence runs on-device. Cloud providers receive only the selected text and configured prompts (`store: false` on OpenAI). Local/custom servers send requests only to the URL you configure.
 - **No telemetry:** Dictidy sends no analytics or tracking requests.
 
-## Releasing (macOS)
+## Releasing
 
-Update [CHANGELOG.md](CHANGELOG.md), push a `vX.Y.Z` (or `macos-vX.Y.Z`) tag, and let [.github/workflows/release.yml](.github/workflows/release.yml) build, sign, zip, checksum, and publish the GitHub Release. Configure CI signing secrets once with `./Apps/macOS/Scripts/setup-ci-signing.sh`.
+[.github/workflows/release.yml](.github/workflows/release.yml) publishes platform-specific GitHub Releases based on the pushed tag:
+
+- **macOS (`vX.Y.Z` or `macos-vX.Y.Z`):** Update [CHANGELOG.md](CHANGELOG.md), push the tag, and CI builds, signs, zips, checksums, and publishes `Dictidy-vX.Y.Z.zip` / `Dictidy-macOS.zip`. Configure CI signing secrets once with `./Apps/macOS/Scripts/setup-ci-signing.sh`.
+- **iOS (`ios-vX.Y.Z`):** Push the tag and CI archives the arm64 iOS app + Translation extension. With optional Ad Hoc signing secrets (`IOS_SIGNING_P12`, `IOS_SIGNING_PASSWORD`, `IOS_TEAM_ID`, `IOS_APP_PROVISIONING_PROFILE`, `IOS_EXTENSION_PROVISIONING_PROFILE`) it exports a signed `Dictidy-iOS-vX.Y.Z.ipa`; without them it publishes an unsigned `Dictidy-iOS-vX.Y.Z.xcarchive.zip` ready for Xcode Organizer Ad Hoc signing and export. iOS releases set `make_latest: false` so `/releases/latest` stays pointed at macOS for the macOS in-app updater.
 
 ## Documentation
 

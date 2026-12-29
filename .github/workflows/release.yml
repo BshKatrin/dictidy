@@ -2,13 +2,15 @@ name: Release
 
 on:
   push:
-    tags: ['v*', 'macos-v*']
+    tags: ['v*', 'macos-v*', 'ios-v*']
 
 permissions:
-  contents: write   # create the GitHub Release + upload the .app zip
+  contents: write   # create the GitHub Release + upload platform artifacts
 
 jobs:
-  release:
+  release-macos:
+    name: Release macOS
+    if: startsWith(github.ref_name, 'v') || startsWith(github.ref_name, 'macos-v')
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -104,4 +106,197 @@ jobs:
             ${{ env.ZIP }}
             Dictidy-macOS.zip
           body_path: RELEASE_NOTES.md
+          fail_on_unmatched_files: true
+
+  release-ios:
+    name: Release iOS
+    if: startsWith(github.ref_name, 'ios-v')
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select newest Xcode with iOS 18.4+ SDK
+        run: |
+          set -euo pipefail
+          BEST="$(python3 - <<'PY'
+          import glob, re, subprocess
+          candidates = []
+          for app in glob.glob("/Applications/Xcode*.app"):
+              try:
+                  sdk = subprocess.check_output(
+                      ["xcrun", "--sdk", "iphoneos", "--show-sdk-version"],
+                      env={"DEVELOPER_DIR": f"{app}/Contents/Developer"},
+                      text=True,
+                      stderr=subprocess.DEVNULL,
+                  ).strip()
+                  ver = tuple(int(x) for x in re.findall(r"\d+", sdk))
+                  if ver >= (18, 4):
+                      candidates.append((ver, app))
+              except Exception:
+                  pass
+          candidates.sort()
+          if candidates:
+              print(candidates[-1][1])
+          PY
+          )"
+          if [ -z "$BEST" ]; then
+            echo "::error::No Xcode installation with iOS 18.4+ SDK found"
+            ls -d /Applications/Xcode*.app || true
+            exit 1
+          fi
+          echo "Selecting $BEST"
+          sudo xcode-select -s "$BEST/Contents/Developer"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Test DictidyCore before releasing
+        run: swift test --package-path Packages/DictidyCore
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+
+      - name: Generate iOS Xcode project
+        working-directory: Apps/iOS
+        run: xcodegen generate
+
+      # Optional: if Ad Hoc signing secrets are configured, export a signed .ipa directly.
+      # Otherwise, publish an unsigned Release .xcarchive.zip that any Apple Developer team
+      # member can open in Xcode Organizer and export as an Ad Hoc .ipa without cloning or building.
+      - name: Archive and package iOS app
+        env:
+          IOS_SIGNING_P12: ${{ secrets.IOS_SIGNING_P12 }}
+          IOS_SIGNING_PASSWORD: ${{ secrets.IOS_SIGNING_PASSWORD }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          IOS_APP_PROVISIONING_PROFILE: ${{ secrets.IOS_APP_PROVISIONING_PROFILE }}
+          IOS_EXTENSION_PROVISIONING_PROFILE: ${{ secrets.IOS_EXTENSION_PROVISIONING_PROFILE }}
+        run: |
+          set -euo pipefail
+          TAG_VERSION="${GITHUB_REF_NAME#ios-}"
+          VERSION="${TAG_VERSION#v}"
+          ARCHIVE_PATH="$PWD/Apps/iOS/build-release/Dictidy.xcarchive"
+
+          (cd Apps/iOS && xcodebuild -project Dictidy.xcodeproj -scheme Dictidy \
+            -destination 'generic/platform=iOS' -configuration Release \
+            -archivePath "$ARCHIVE_PATH" \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-1}" \
+            CODE_SIGNING_ALLOWED=NO \
+            archive)
+
+          test -d "$ARCHIVE_PATH/Products/Applications/Dictidy.app/Extensions/DictidyTranslation.appex"
+
+          if [ -n "${IOS_SIGNING_P12:-}" ] && [ -n "${IOS_TEAM_ID:-}" ] \
+             && [ -n "${IOS_APP_PROVISIONING_PROFILE:-}" ] \
+             && [ -n "${IOS_EXTENSION_PROVISIONING_PROFILE:-}" ]; then
+            KEYCHAIN="$RUNNER_TEMP/ios-release.keychain-db"
+            security create-keychain -p ci "$KEYCHAIN"
+            security set-keychain-settings -lut 3600 "$KEYCHAIN"
+            security unlock-keychain -p ci "$KEYCHAIN"
+            printf '%s' "$IOS_SIGNING_P12" | base64 --decode > "$RUNNER_TEMP/ios-cert.p12"
+            security import "$RUNNER_TEMP/ios-cert.p12" -k "$KEYCHAIN" -P "$IOS_SIGNING_PASSWORD" -A -T /usr/bin/codesign
+            security set-key-partition-list -S apple-tool:,apple: -s -k ci "$KEYCHAIN" >/dev/null
+            security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | sed 's/"//g')
+
+            PROFILES_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
+            mkdir -p "$PROFILES_DIR"
+            printf '%s' "$IOS_APP_PROVISIONING_PROFILE" | base64 --decode > "$RUNNER_TEMP/app.mobileprovision"
+            printf '%s' "$IOS_EXTENSION_PROVISIONING_PROFILE" | base64 --decode > "$RUNNER_TEMP/ext.mobileprovision"
+            APP_UUID="$(security cms -D -i "$RUNNER_TEMP/app.mobileprovision" | plutil -extract UUID raw -)"
+            EXT_UUID="$(security cms -D -i "$RUNNER_TEMP/ext.mobileprovision" | plutil -extract UUID raw -)"
+            APP_NAME="$(security cms -D -i "$RUNNER_TEMP/app.mobileprovision" | plutil -extract Name raw -)"
+            EXT_NAME="$(security cms -D -i "$RUNNER_TEMP/ext.mobileprovision" | plutil -extract Name raw -)"
+            cp "$RUNNER_TEMP/app.mobileprovision" "$PROFILES_DIR/$APP_UUID.mobileprovision"
+            cp "$RUNNER_TEMP/ext.mobileprovision" "$PROFILES_DIR/$EXT_UUID.mobileprovision"
+
+            cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>release-testing</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>signingCertificate</key>
+            <string>Apple Distribution</string>
+            <key>teamID</key>
+            <string>${IOS_TEAM_ID}</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>com.bshkatrin.dictidy.ios</key>
+              <string>${APP_NAME}</string>
+              <key>com.bshkatrin.dictidy.ios.translation</key>
+              <string>${EXT_NAME}</string>
+            </dict>
+          </dict>
+          </plist>
+          EOF
+
+            EXPORT_DIR="$RUNNER_TEMP/ios-export"
+            xcodebuild -exportArchive \
+              -archivePath "$ARCHIVE_PATH" \
+              -exportPath "$EXPORT_DIR" \
+              -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+
+            IPA="Dictidy-iOS-${TAG_VERSION}.ipa"
+            cp "$EXPORT_DIR/Dictidy.ipa" "$IPA"
+            cp "$IPA" Dictidy-iOS.ipa
+            SHA="$(shasum -a 256 "$IPA" | awk '{print $1}')"
+
+            {
+              echo "RELEASE_FILES<<EOF"
+              echo "$IPA"
+              echo "Dictidy-iOS.ipa"
+              echo "EOF"
+            } >> "$GITHUB_ENV"
+
+            {
+              echo "### Install (Ad Hoc \`.ipa\`)"
+              echo "1. Download \`$IPA\`."
+              echo "2. Plug your registered iPhone (iOS 18.4+) into a Mac."
+              echo "3. Drag and drop \`$IPA\` onto your iPhone in **Xcode → Window → Devices and Simulators** or **Apple Configurator**."
+              echo "4. On iPhone, enable **Settings → Apps → Default Apps → Translation → Dictidy**."
+              echo ""
+              echo "**SHA-256** \`$IPA\`: \`$SHA\`"
+            } > RELEASE_NOTES.md
+          else
+            echo "::warning::iOS signing secrets are not configured — publishing unsigned .xcarchive.zip for Xcode Organizer Ad Hoc export."
+
+            ZIP="Dictidy-iOS-${TAG_VERSION}.xcarchive.zip"
+            ditto -c -k --sequesterRsrc --keepParent "$ARCHIVE_PATH" "$ZIP"
+            cp "$ZIP" Dictidy-iOS.xcarchive.zip
+            SHA="$(shasum -a 256 "$ZIP" | awk '{print $1}')"
+
+            {
+              echo "RELEASE_FILES<<EOF"
+              echo "$ZIP"
+              echo "Dictidy-iOS.xcarchive.zip"
+              echo "EOF"
+            } >> "$GITHUB_ENV"
+
+            {
+              echo "### Sign & Export Ad Hoc \`.ipa\` (no build required)"
+              echo "1. Download and unzip \`$ZIP\`, then double-click \`Dictidy.xcarchive\` to open it in **Xcode → Window → Organizer**."
+              echo "2. Ensure the recipient iPhone UDID and these Apple Developer Portal identifiers are registered:"
+              echo "   - App ID: \`com.bshkatrin.dictidy.ios\` (**App Groups** + **Default Translation App**)"
+              echo "   - Extension App ID: \`com.bshkatrin.dictidy.ios.translation\` (**App Groups**)"
+              echo "   - App Group: \`group.com.bshkatrin.dictidy.ios\` (assigned to both App IDs)"
+              echo "3. Click **Distribute App → Custom → Ad Hoc**, sign with your Apple Distribution certificate & provisioning profiles, and export \`Dictidy.ipa\`."
+              echo "4. Install the exported \`.ipa\` onto the iPhone (iOS 18.4+) via **Xcode → Window → Devices and Simulators** or **Apple Configurator**, then enable **Settings → Apps → Default Apps → Translation → Dictidy**."
+              echo ""
+              echo "**SHA-256** \`$ZIP\`: \`$SHA\`"
+            } > RELEASE_NOTES.md
+          fi
+
+      - name: Publish GitHub Release (iOS)
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.RELEASE_FILES }}
+          body_path: RELEASE_NOTES.md
+          # Keep /releases/latest pointed at macOS releases for the macOS in-app updater.
+          make_latest: false
           fail_on_unmatched_files: true
