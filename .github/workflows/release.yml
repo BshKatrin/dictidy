@@ -189,6 +189,61 @@ jobs:
 
           test -d "$ARCHIVE_PATH/Products/Applications/Dictidy.app/Extensions/DictidyTranslation.appex"
 
+          # CODE_SIGNING_ALLOWED=NO skips codesign, leaving no embedded entitlements on the
+          # Mach-O binaries. When Xcode Organizer or `xcodebuild -exportArchive` later re-signs
+          # the archive, it reads each binary's existing entitlements — so an unsigned archive
+          # gets re-signed with empty entitlements (stripping App Groups, Keychain group, and
+          # Default Translation App). Ad-hoc sign both bundles with their expanded entitlements
+          # so re-signing preserves every capability and re-prefixes team/keychain identifiers.
+          EMBED_TEAM="${IOS_TEAM_ID:-0000000000}"
+          python3 - "$ARCHIVE_PATH/Products/Applications/Dictidy.app" "$EMBED_TEAM" <<'PY'
+          import os, plistlib, subprocess, sys, tempfile
+
+          app_path, team = sys.argv[1], sys.argv[2]
+
+          def sign_with_entitlements(bundle_path, ent_src, bundle_id):
+              with open(ent_src, "rb") as f:
+                  ent = plistlib.load(f)
+              ent["application-identifier"] = f"{team}.{bundle_id}"
+              ent["com.apple.developer.team-identifier"] = team
+              if "keychain-access-groups" in ent:
+                  ent["keychain-access-groups"] = [
+                      g.replace("$(AppIdentifierPrefix)", f"{team}.")
+                      for g in ent["keychain-access-groups"]
+                  ]
+              with tempfile.NamedTemporaryFile(suffix=".entitlements", delete=False) as tf:
+                  plistlib.dump(ent, tf)
+                  ent_tmp = tf.name
+              try:
+                  subprocess.run(
+                      ["codesign", "--force", "--sign", "-", "--entitlements", ent_tmp,
+                       "--timestamp=none", "--generate-entitlement-der", bundle_path],
+                      check=True,
+                  )
+              finally:
+                  os.unlink(ent_tmp)
+
+          sign_with_entitlements(
+              f"{app_path}/Extensions/DictidyTranslation.appex",
+              "Apps/iOS/Extension/Extension.entitlements",
+              "com.bshkatrin.dictidy.ios.translation",
+          )
+          sign_with_entitlements(
+              app_path,
+              "Apps/iOS/App/App.entitlements",
+              "com.bshkatrin.dictidy.ios",
+          )
+          PY
+
+          codesign --verify --deep --strict --verbose=2 "$ARCHIVE_PATH/Products/Applications/Dictidy.app"
+          APP_ENT="$(codesign -d --entitlements :- "$ARCHIVE_PATH/Products/Applications/Dictidy.app" 2>/dev/null)"
+          EXT_ENT="$(codesign -d --entitlements :- "$ARCHIVE_PATH/Products/Applications/Dictidy.app/Extensions/DictidyTranslation.appex" 2>/dev/null)"
+          printf '%s' "$APP_ENT" | grep -q 'com.apple.developer.translation-app'
+          printf '%s' "$APP_ENT" | grep -q 'group.com.bshkatrin.dictidy.ios'
+          printf '%s' "$APP_ENT" | grep -q 'com.bshkatrin.dictidy.ios.shared'
+          printf '%s' "$EXT_ENT" | grep -q 'group.com.bshkatrin.dictidy.ios'
+          printf '%s' "$EXT_ENT" | grep -q 'com.bshkatrin.dictidy.ios.shared'
+
           if [ -n "${IOS_SIGNING_P12:-}" ] && [ -n "${IOS_TEAM_ID:-}" ] \
              && [ -n "${IOS_APP_PROVISIONING_PROFILE:-}" ] \
              && [ -n "${IOS_EXTENSION_PROVISIONING_PROFILE:-}" ]; then
